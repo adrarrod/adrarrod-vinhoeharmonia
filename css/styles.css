@@ -63,6 +63,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 button { cursor: pointer; }
 
+/* ------------------------------------------------------------- celular ---- */
+/* Tira o clarão cinza/azul que o navegador pinta em tudo que é tocado... */
+html { -webkit-tap-highlight-color: transparent; }
+/* ...e no lugar dele todo controle reage enquanto o dedo está em cima. O
+   :where() não soma peso, então estilos próprios continuam mandando. No iPhone
+   isso depende do ontouchstart="" no <body> de cada página. */
+:where(a, button, summary, .pay-option, .quiz-option):active { opacity: .7; }
+/* Sem esperar para ver se vem um segundo toque (zoom de toque duplo). O zoom
+   com dois dedos continua funcionando. */
+a, button, summary, label, input, select, textarea { touch-action: manipulation; }
+/* Campo com menos de 16px faz o iPhone dar zoom na página e não voltar. */
+input, select, textarea { font-size: max(16px, 1em); }
+
 :focus-visible { outline: none; box-shadow: var(--ring); border-radius: 8px; }
 
 [hidden] { display: none !important; }
@@ -85,19 +98,19 @@ button { cursor: pointer; }
   color: #fff;
   transition: transform .12s ease, background .2s ease, opacity .2s ease;
 }
-.btn:hover { background: var(--accent-soft); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--accent-soft); } }
 .btn:active { transform: scale(.97); }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
 
 .btn-gold { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: #2a1a05; }
-.btn-gold:hover { background: var(--gold-soft); }
+@media (hover: hover) and (pointer: fine) { .btn-gold:hover { background: var(--gold-soft); } }
 
 .btn-ghost {
   background: transparent;
   border: 1px solid rgba(184, 184, 192, .35);
   color: var(--text);
 }
-.btn-ghost:hover { background: rgba(184, 184, 192, .12); }
+@media (hover: hover) and (pointer: fine) { .btn-ghost:hover { background: rgba(184, 184, 192, .12); } }
 
 .btn-block { display: block; width: 100%; }
 
@@ -110,7 +123,7 @@ button { cursor: pointer; }
   padding: 6px 10px;
   border-radius: 999px;
 }
-.btn-icon:hover { color: var(--text); background: rgba(255, 255, 255, .07); }
+@media (hover: hover) and (pointer: fine) { .btn-icon:hover { color: var(--text); background: rgba(255, 255, 255, .07); } }
 
 /* --------------------------------------------------------------- header -- */
 .site-header {
@@ -159,7 +172,7 @@ button { cursor: pointer; }
   text-decoration: none;
   white-space: nowrap;
 }
-.header-link:hover { background: var(--accent); border-color: var(--gold); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .header-link:hover { background: var(--accent); border-color: var(--gold); color: #fff; } }
 .header-links { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .header-link .hl-short { display: none; }
 @media (max-width: 520px) {
@@ -237,7 +250,7 @@ button { cursor: pointer; }
   white-space: nowrap;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
-.banner-link:hover .banner-cta { background: var(--gold-soft); }
+@media (hover: hover) and (pointer: fine) { .banner-link:hover .banner-cta { background: var(--gold-soft); } }
 /* Aviso (ex.: "Black Friday em breve"): título em cima, imagem embaixo, sem link. */
 .banner-teaser { text-align: center; }
 .banner-teaser-title {
@@ -319,7 +332,7 @@ button { cursor: pointer; }
   place-items: center;
   padding: 0 0 3px;
 }
-.hz-arrow:hover:not(:disabled) { background: var(--accent); border-color: var(--gold); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .hz-arrow:hover:not(:disabled) { background: var(--accent); border-color: var(--gold); color: #fff; } }
 .hz-arrow:disabled { opacity: .35; cursor: default; }
 .hz-arrow--prev { left: -6px; }
 .hz-arrow--next { right: -6px; }
@@ -339,7 +352,7 @@ button { cursor: pointer; }
   font-weight: 600;
   text-decoration: none;
 }
-.hz-jump a:hover { color: var(--text); border-color: var(--gold); }
+@media (hover: hover) and (pointer: fine) { .hz-jump a:hover { color: var(--text); border-color: var(--gold); } }
 .hz-list { display: grid; gap: 18px; margin-top: 20px; }
 .hz-section {
   background: var(--surface);
@@ -417,7 +430,7 @@ button { cursor: pointer; }
   line-height: 1;
   cursor: pointer;
 }
-.search-clear:hover { background: rgba(255, 255, 255, .16); }
+@media (hover: hover) and (pointer: fine) { .search-clear:hover { background: rgba(255, 255, 255, .16); } }
 
 /* filtros por país e uva */
 .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -432,7 +445,7 @@ button { cursor: pointer; }
   border-radius: 10px;
   padding: 9px 10px;
   color: var(--muted);
-  font-size: .88rem;
+  font-size: 1rem;
   color-scheme: dark;
   transition: border-color .2s ease;
 }
@@ -449,6 +462,8 @@ button { cursor: pointer; }
   .brand-slogan { display: none; }
   .search-bar-wrap { padding-bottom: 8px; }
   .filter-row { margin-top: 6px; }
+  /* Com a letra de 16px, menos folga lateral para "Todos os países" caber. */
+  .filter-select { padding-left: 6px; padding-right: 2px; }
 }
 
 /* abas de categoria (scrollspy) */
@@ -474,7 +489,7 @@ button { cursor: pointer; }
   white-space: nowrap;
   transition: all .2s ease;
 }
-.tab:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .tab:hover { color: var(--text); } }
 .tab.active {
   background: var(--accent);
   border-color: var(--gold);
@@ -493,10 +508,10 @@ button { cursor: pointer; }
   padding: 12px;
   font-weight: 600;
 }
-.btn-repeat:hover { background: rgba(196, 154, 61, .18); }
+@media (hover: hover) and (pointer: fine) { .btn-repeat:hover { background: rgba(196, 154, 61, .18); } }
 
 /* ----------------------------------------------------------- catálogo ---- */
-main { padding-bottom: 120px; }
+main { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 
 .category { padding-top: 26px; scroll-margin-top: var(--header-h); }
 
@@ -543,7 +558,7 @@ main { padding-bottom: 120px; }
   box-shadow: var(--shadow-soft);
   transition: transform .18s ease, border-color .18s ease;
 }
-.card:hover { transform: translateY(-3px); border-color: rgba(196, 154, 61, .45); }
+@media (hover: hover) and (pointer: fine) { .card:hover { transform: translateY(-3px); border-color: rgba(196, 154, 61, .45); } }
 
 .card-photo {
   position: relative;
@@ -570,7 +585,7 @@ main { padding-bottom: 120px; }
   place-items: center;
   cursor: pointer;
 }
-.card-view:hover { background: var(--accent); border-color: var(--gold); }
+@media (hover: hover) and (pointer: fine) { .card-view:hover { background: var(--accent); border-color: var(--gold); } }
 
 .card-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
 
@@ -602,9 +617,20 @@ main { padding-bottom: 120px; }
 .stepper button {
   border: 0; background: transparent; color: var(--gold-soft);
   width: 26px; height: 28px; font-size: .95rem; line-height: 1;
+  flex-shrink: 0;
 }
-.stepper button:hover { background: rgba(196, 154, 61, .18); }
+@media (hover: hover) and (pointer: fine) { .stepper button:hover { background: rgba(196, 154, 61, .18); } }
 .stepper .qty { min-width: 18px; text-align: center; font-weight: 600; font-size: .84rem; }
+
+/* Tela de toque: − e + do tamanho do dedo. No cartão estreito o "Adicionar"
+   desce para a linha de baixo em vez de ficar espremido. */
+@media (pointer: coarse) {
+  .stepper { -webkit-user-select: none; user-select: none; }
+  .stepper button { width: 40px; height: 40px; font-size: 1.15rem; }
+  .card-actions { flex-wrap: wrap; }
+  .card-actions .stepper { flex: 1 0 auto; justify-content: space-between; }
+  .card-actions .btn { flex: 1 1 96px; min-height: 40px; }
+}
 
 /* ---------------------------------------------------------------- sobre -- */
 .about {
@@ -627,6 +653,9 @@ main { padding-bottom: 120px; }
   font-size: .85rem;
   color: var(--muted);
 }
+/* Página com o botão flutuante do carrinho: sobra lugar embaixo do rodapé para
+   ele não cobrir os avisos de venda e consumo. */
+body:has(.cart-fab) .site-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .footer-grid { display: grid; gap: 16px; }
 @media (min-width: 700px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
 .site-footer h3 { font-family: var(--font-body); font-size: .8rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--silver); margin-bottom: 6px; }
@@ -686,6 +715,7 @@ main { padding-bottom: 120px; }
   width: 100%;
   max-width: 520px;
   max-height: 88vh;
+  max-height: 88dvh;
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid rgba(184, 184, 192, .18);
@@ -773,7 +803,8 @@ main { padding-bottom: 120px; }
 /* --------------------------------------------------- botão flutuante ----- */
 .cart-fab {
   position: fixed;
-  left: 16px; right: 16px; bottom: 16px;
+  left: 16px; right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
   display: flex;
   align-items: center;
@@ -787,7 +818,7 @@ main { padding-bottom: 120px; }
   box-shadow: var(--shadow);
   font-weight: 600;
 }
-@media (min-width: 700px) { .cart-fab { left: auto; right: 24px; bottom: 24px; min-width: 300px; } }
+@media (min-width: 700px) { .cart-fab { left: auto; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); min-width: 300px; } }
 .cart-fab .fab-left { display: flex; align-items: center; gap: 9px; }
 .cart-fab .fab-count {
   background: var(--gold);
@@ -805,6 +836,7 @@ main { padding-bottom: 120px; }
   width: 100%;
   max-width: 460px;
   max-height: 92vh;
+  max-height: 92dvh;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -812,7 +844,7 @@ main { padding-bottom: 120px; }
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: var(--shadow);
 }
-@media (min-width: 700px) { .drawer { max-height: 100vh; height: 100vh; border-radius: 0; } }
+@media (min-width: 700px) { .drawer { max-height: 100vh; max-height: 100dvh; height: 100vh; height: 100dvh; border-radius: 0; } }
 
 .panel-head {
   display: flex; align-items: center; justify-content: space-between;
@@ -873,11 +905,12 @@ main { padding-bottom: 120px; }
   display: flex;
   flex-direction: column;
   max-height: 90vh;
+  max-height: 90dvh;
 }
 
 .sh-head { flex: 0 0 auto; }
 
-.sh-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; max-height: 34vh; }
+.sh-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; max-height: 34vh; max-height: 34dvh; }
 .sh-foot { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .sh-foot .btn-enviar { position: sticky; bottom: 0; }
 
@@ -1078,7 +1111,7 @@ main { padding-bottom: 120px; }
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 90px;
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%) translateY(12px);
   z-index: 100;
   background: rgba(18, 10, 13, .96);
@@ -1272,7 +1305,7 @@ main { padding-bottom: 120px; }
   cursor: pointer;
   line-height: 1.35;
 }
-.quiz-option:hover { border-color: var(--gold); }
+@media (hover: hover) and (pointer: fine) { .quiz-option:hover { border-color: var(--gold); } }
 .quiz-option input { margin-top: 2px; width: 18px; height: 18px; accent-color: var(--gold); flex: 0 0 auto; }
 .quiz-option:has(input:checked) { border-color: var(--gold); background: rgba(196, 154, 61, .1); }
 .quiz-counter { display: block; text-align: right; margin-top: 4px; }
@@ -1298,7 +1331,7 @@ main { padding-bottom: 120px; }
   margin: 16px 0 8px;
 }
 .club-card { display: grid; grid-template-columns: 112px 1fr; align-items: start; margin-bottom: 10px; }
-.club-card:hover { transform: none; }
+@media (hover: hover) and (pointer: fine) { .club-card:hover { transform: none; } }
 .club-card .card-photo { aspect-ratio: 1 / 1; }
 .club-card .card-name { cursor: default; font-size: .98rem; }
 .club-card .card-meta { font-size: .76rem; }
@@ -1314,7 +1347,7 @@ main { padding-bottom: 120px; }
   font-size: 1.7rem; line-height: 1; color: rgba(184, 184, 192, .4);
   transition: transform .12s ease, color .12s ease;
 }
-.club-star:hover { transform: scale(1.12); }
+@media (hover: hover) and (pointer: fine) { .club-star:hover { transform: scale(1.12); } }
 .club-star.is-on { color: var(--gold); }
 .club-star:focus-visible { outline: 2px solid var(--gold); border-radius: 6px; }
 .club-rating-msg { margin: 2px 0 0; font-size: .76rem; color: var(--silver); min-height: 1em; }
