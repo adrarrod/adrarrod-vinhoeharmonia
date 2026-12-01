@@ -347,9 +347,9 @@ Dez vinhos entram na promoção, com **30% de desconto no PIX** e **25% no cart�
 Quem liga e desliga é você, no painel, e vale **na hora**, sem novo deploy.
 
 - **Ligar/desligar:** em `/admin.html`, seção **Promoção Black Friday**, botão
-  **Ligar a Black Friday** (ou **Desligar**). Ele pede confirmação. Desligada, a
-  loja volta ao aviso "em breve" e os pedidos novos saem sem desconto.
-- **O que o cliente vê ao ligar:** o banner vira "Ver as ofertas" e leva à página
+  **Ligar a Black Friday** (ou **Desligar**). Ele pede confirmação. Desligada, o
+  banner das ofertas sai da loja e os pedidos novos saem sem desconto.
+- **O que o cliente vê ao ligar:** aparece o banner "Ver as ofertas", que leva à página
   `index.html#black-friday` com os 10 vinhos. Em cada vinho da promoção (na
   página das ofertas, na vitrine, na busca e no popup): **De R$ 91,32** (riscado),
   **R$ 63,92 no PIX −30%** e **R$ 68,49 no cartão −25%**. No carrinho e no
@@ -384,16 +384,19 @@ Os banners no alto da home (antes das Harmonizações) vêm de `js/colecoes.js`.
 dois tipos:
 
 - **Aviso** (`teaser: true`): o título aparece **em cima** da imagem e não há link
-  nem página. Com a Black Friday **desligada**, a home mostra o aviso **"Estamos
-  preparando a Black Friday. Em breve vamos lançar!"** (imagens em
-  `colecoes-img/black-friday-*.jpg`).
+  nem página. Hoje a home mostra o aviso **"Em breve teremos uma curadoria
+  especial de Natal!"** (imagens em `colecoes-img/natal-*.jpg`). Ele não tem
+  prazo: fica no ar até ser tirado de `js/colecoes.js` (ou até ganhar um
+  `until`).
 - **Coleção** (ex.: Halloween, Natal, Black Friday): o banner tem um botão; clicar
   abre `index.html#slug`, e a própria home passa a mostrar só os vinhos da
   coleção, com carrinho, estoque, popup e busca iguais aos da vitrine ("← Voltar
   à loja" ou o botão voltar do navegador retornam). O link `index.html#slug` pode
-  ser compartilhado. Com a Black Friday **ligada**, o aviso dá lugar à coleção
-  **Black Friday** (botão "Ver as ofertas"). A coleção do Halloween foi removida
-  (links antigos `index.html#halloween` apenas abrem a loja).
+  ser compartilhado. A coleção **Black Friday** (botão "Ver as ofertas") só
+  aparece com a promoção **ligada** no painel; nesse caso ela fica abaixo do
+  aviso de Natal. O aviso "Estamos preparando a Black Friday" e a coleção do
+  Halloween foram removidos (links antigos, como `index.html#halloween`, apenas
+  abrem a loja).
 - **`showWhen`:** liga um banner ao interruptor da promoção: `'promo-on'` só
   aparece com a Black Friday ligada e `'promo-off'` só com ela desligada.
 

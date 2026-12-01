@@ -3,7 +3,7 @@
 // Coleção (ex.: Halloween): tem banner na home; clicar nele abre index.html#slug,
 // e a própria home mostra só os vinhos da coleção, com carrinho, estoque e popup
 // iguais aos da vitrine.
-// Aviso (`teaser: true`, ex.: "Black Friday em breve"): o título aparece em cima
+// Aviso (`teaser: true`, ex.: curadoria de Natal "em breve"): o título aparece em cima
 // do banner e não há link nem página, porque ainda não há vinhos para mostrar.
 //
 // Para criar um banner novo: coloque as imagens em colecoes-img/ e acrescente um
@@ -12,7 +12,7 @@
 //
 // `showWhen` amarra o banner ao interruptor da promoção (painel admin): 'promo-on'
 // só aparece com a promoção ligada e 'promo-off' só com ela desligada. É assim que
-// o aviso "Black Friday em breve" dá lugar às ofertas, sem novo deploy.
+// as ofertas da Black Friday só aparecem com ela ligada, sem novo deploy.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -28,13 +28,12 @@
 
   const COLLECTIONS = [
     {
-      slug: 'black-friday-aviso',
+      slug: 'natal-aviso',
       teaser: true,
-      showWhen: 'promo-off',
-      title: 'Estamos preparando a Black Friday. Em breve vamos lançar!',
-      bannerAlt: 'Banner com o texto Black Friday em letras cinza sobre fundo escuro',
-      bannerDesktop: 'colecoes-img/black-friday-desktop.jpg',
-      bannerMobile: 'colecoes-img/black-friday-mobile.jpg'
+      title: 'Em breve teremos uma curadoria especial de Natal!',
+      bannerAlt: 'Mesa de ceia de Natal com peru assado e taças de vinho tinto, com árvore enfeitada e Papai Noel ao fundo',
+      bannerDesktop: 'colecoes-img/natal-desktop.jpg',
+      bannerMobile: 'colecoes-img/natal-mobile.jpg'
     },
     {
       slug: 'black-friday',

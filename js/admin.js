@@ -261,7 +261,7 @@
   let promoOn = false;
 
   function renderPromo() {
-    promoState.textContent = promoOn ? 'Black Friday LIGADA: os descontos estão valendo agora.' : 'Black Friday desligada: a loja mostra o aviso "em breve".';
+    promoState.textContent = promoOn ? 'Black Friday LIGADA: os descontos estão valendo agora.' : 'Black Friday desligada: a loja está sem os descontos da promoção.';
     promoState.className = 'promo-state ' + (promoOn ? 'is-on' : 'is-off');
     promoToggle.textContent = promoOn ? 'Desligar a Black Friday' : 'Ligar a Black Friday';
     promoToggle.disabled = false;
@@ -289,8 +289,8 @@
   async function togglePromo() {
     const next = !promoOn;
     const question = next
-      ? 'Ligar a Black Friday agora? Os descontos (30% no PIX, 25% no cartão) passam a valer na hora para todos os clientes, e o banner "em breve" vira "Ver as ofertas".'
-      : 'Desligar a Black Friday agora? Os descontos terminam na hora e a loja volta ao aviso "em breve".';
+      ? 'Ligar a Black Friday agora? Os descontos (30% no PIX, 25% no cartão) passam a valer na hora para todos os clientes, e o banner "Ver as ofertas" aparece na loja.'
+      : 'Desligar a Black Friday agora? Os descontos terminam na hora e o banner "Ver as ofertas" sai da loja.';
     if (!window.confirm(question)) return;
     promoToggle.disabled = true;
     try {

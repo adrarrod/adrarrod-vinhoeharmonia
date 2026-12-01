@@ -251,7 +251,7 @@ input, select, textarea { font-size: max(16px, 1em); }
   box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
 @media (hover: hover) and (pointer: fine) { .banner-link:hover .banner-cta { background: var(--gold-soft); } }
-/* Aviso (ex.: "Black Friday em breve"): título em cima, imagem embaixo, sem link. */
+/* Aviso (ex.: curadoria de Natal "em breve"): título em cima, imagem embaixo, sem link. */
 .banner-teaser { text-align: center; }
 .banner-teaser-title {
   margin: 0 0 10px;

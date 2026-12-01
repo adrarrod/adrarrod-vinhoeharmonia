@@ -21,17 +21,22 @@ test('the Halloween collection is gone from the site', () => {
   assert.equal(Colecoes.COLLECTIONS.find((c) => c.slug === 'halloween'), undefined);
 });
 
-test('while the promotion is off, Black Friday is announced as a notice: title above the banner, no wine list and no link', () => {
-  const bf = Colecoes.COLLECTIONS.find((c) => c.slug === 'black-friday-aviso');
-  assert.ok(bf, 'black-friday notice missing');
-  assert.equal(bf.teaser, true);
-  assert.equal(bf.showWhen, 'promo-off');
-  assert.equal(bf.title, 'Estamos preparando a Black Friday. Em breve vamos lançar!');
-  assert.equal(bf.bannerDesktop, 'colecoes-img/black-friday-desktop.jpg');
-  assert.equal(bf.bannerMobile, 'colecoes-img/black-friday-mobile.jpg');
-  assert.ok(bf.bannerAlt);
-  assert.equal(bf.until, undefined, 'stays up until the promotion is switched on');
-  assert.equal(bf.wines, undefined);
+test('the Black Friday "coming soon" notice is gone from the site', () => {
+  assert.equal(Colecoes.COLLECTIONS.find((c) => c.slug === 'black-friday-aviso'), undefined);
+  for (const c of Colecoes.COLLECTIONS) assert.doesNotMatch(c.title, /preparando a Black Friday/);
+});
+
+test('Christmas is announced as a notice: title above the banner, no wine list and no link', () => {
+  const natal = Colecoes.COLLECTIONS.find((c) => c.slug === 'natal-aviso');
+  assert.ok(natal, 'christmas notice missing');
+  assert.equal(natal.teaser, true);
+  assert.equal(natal.title, 'Em breve teremos uma curadoria especial de Natal!');
+  assert.equal(natal.bannerDesktop, 'colecoes-img/natal-desktop.jpg');
+  assert.equal(natal.bannerMobile, 'colecoes-img/natal-mobile.jpg');
+  assert.match(natal.bannerAlt, /Natal/);
+  assert.equal(natal.showWhen, undefined, 'does not depend on the promotion switch');
+  assert.equal(natal.until, undefined, 'stays up until we are asked to take it down');
+  assert.equal(natal.wines, undefined);
 });
 
 test('while the promotion is on, Black Friday is a collection with the ten wines and a button to see the offers', () => {
@@ -113,7 +118,8 @@ test('findActive returns a wine collection while active, and undefined once expi
 test('a notice (teaser) has no page: its address never opens a collection view', () => {
   assert.equal(Colecoes.findActive('aviso', new Date(2026, 9, 20), SAMPLE), undefined);
   assert.equal(Colecoes.findActive('aviso-oferta', new Date(2026, 9, 20), SAMPLE, { promo: false }), undefined);
-  assert.equal(Colecoes.findActive('black-friday-aviso', new Date(2026, 10, 2)), undefined);
+  assert.equal(Colecoes.findActive('natal-aviso', new Date(2026, 11, 1)), undefined);
+  assert.equal(Colecoes.findActive('black-friday-aviso', new Date(2026, 11, 1)), undefined, 'old notice links just show the store');
   assert.equal(Colecoes.findActive('halloween', new Date(2026, 9, 20)), undefined, 'old Halloween links just show the store');
 });
 
@@ -136,11 +142,15 @@ test('the promotional collection opens only while the promotion is on', () => {
   assert.equal(Colecoes.findActive('oferta', day, SAMPLE), undefined);
 });
 
-test('on the real site: the notice with the promotion off, the offers with it on', () => {
-  const day = new Date(2026, 10, 2);
-  assert.deepEqual(Colecoes.activeCollections(day).map((c) => c.slug), ['black-friday-aviso']);
-  assert.deepEqual(Colecoes.activeCollections(day, undefined, { promo: false }).map((c) => c.slug), ['black-friday-aviso']);
-  assert.deepEqual(Colecoes.activeCollections(day, undefined, { promo: true }).map((c) => c.slug), ['black-friday']);
-  assert.equal(Colecoes.findActive('black-friday', day, undefined, { promo: true }).slug, 'black-friday');
+test('on the real site: only the Christmas notice with the promotion off', () => {
+  const day = new Date(2026, 11, 1);
+  assert.deepEqual(Colecoes.activeCollections(day).map((c) => c.slug), ['natal-aviso']);
+  assert.deepEqual(Colecoes.activeCollections(day, undefined, { promo: false }).map((c) => c.slug), ['natal-aviso']);
   assert.equal(Colecoes.findActive('black-friday', day, undefined, { promo: false }), undefined);
+});
+
+test('on the real site: if the promotion switch is turned on again, the offers appear below the Christmas notice', () => {
+  const day = new Date(2026, 11, 1);
+  assert.deepEqual(Colecoes.activeCollections(day, undefined, { promo: true }).map((c) => c.slug), ['natal-aviso', 'black-friday']);
+  assert.equal(Colecoes.findActive('black-friday', day, undefined, { promo: true }).slug, 'black-friday');
 });
