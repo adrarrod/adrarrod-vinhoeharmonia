@@ -18,10 +18,11 @@ const MENU_DE_NATAL = [
   ['Churrasco', 'picanha', ['mr-rabbit-tinto-pays-d-oc-igp-syrah', 'sutter-home']],
   ['Bacalhau', 'bacalhau', ['herdade-do-gamito-tinto-alicante-bouschet', 'pescada-blend-verde']],
   ['Lombo', 'assado', ['montana-de-chile-classic-chardonnay', 'miolo-wild-ganmay']],
-  ['Salmão', 'salmao', ['mon-bouquet-de-provence', 'romanica-pinot-grigio']]
+  ['Salmão', 'salmao', ['mon-bouquet-de-provence', 'romanica-pinot-grigio']],
+  ['Bolo de Chocolate', 'bolo', ['martha-s-moscatel-do-douro', 'martha-s-porto-tawny']]
 ];
 
-test('the Christmas page has the five dishes in order, each with its wines', () => {
+test('the Christmas page has the six dishes in order, with the dessert last', () => {
   const c = natal();
   assert.ok(c, 'christmas collection missing');
   assert.equal(c.title, 'Curadoria de Natal');
@@ -51,11 +52,11 @@ test('a hidden collection never shows a banner, whatever the list', () => {
 
 test('a sold-out wine leaves its dish, and a dish with no wine left is not shown', () => {
   const all = Colecoes.availableDishes(natal(), () => false);
-  assert.equal(all.length, 5);
+  assert.equal(all.length, 6);
 
   const gone = new Set(['deinhard-green-label-riesling', 'mr-rabbit-tinto-pays-d-oc-igp-syrah', 'sutter-home']);
   const left = Colecoes.availableDishes(natal(), (slug) => gone.has(slug));
-  assert.deepEqual(left.map((d) => d.id), ['peru', 'bacalhau', 'assado', 'salmao']);
+  assert.deepEqual(left.map((d) => d.id), ['peru', 'bacalhau', 'assado', 'salmao', 'bolo']);
   assert.deepEqual(left[0].wines, ['charming-rabbit-chardonnay']);
   assert.equal(left[0].title, 'Peru de Natal');
 });

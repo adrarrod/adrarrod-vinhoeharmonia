@@ -422,8 +422,8 @@ falha até você tirá-lo também de `wines`.
 ## Curadoria de Natal
 
 Página dentro da própria loja, em **`index.html#natal`**
-(no ar: `https://vinho-harmonia.vercel.app/#natal`). Cinco pratos (Peru de Natal,
-Churrasco, Bacalhau, Lombo e Salmão), cada um com uma animação à esquerda e os
+(no ar: `https://vinho-harmonia.vercel.app/#natal`). Seis pratos (Peru de Natal,
+Churrasco, Bacalhau, Lombo, Salmão e, por último, Bolo de Chocolate), cada um com uma animação à esquerda e os
 vinhos à direita (no celular, a animação em cima), com o mesmo carrinho, estoque,
 popup e finalização da vitrine.
 

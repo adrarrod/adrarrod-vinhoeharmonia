@@ -46,7 +46,9 @@
     dish('assado', 'Lombo', 'Lombo assado sendo fatiado',
       ['montana-de-chile-classic-chardonnay', 'miolo-wild-ganmay']),
     dish('salmao', 'Salmão', 'Filé de salmão grelhado com aspargos',
-      ['mon-bouquet-de-provence', 'romanica-pinot-grigio'])
+      ['mon-bouquet-de-provence', 'romanica-pinot-grigio']),
+    dish('bolo', 'Bolo de Chocolate', 'Bolo de chocolate com chantilly e morango',
+      ['martha-s-moscatel-do-douro', 'martha-s-porto-tawny'])
   ];
 
   const COLLECTIONS = [
