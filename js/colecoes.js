@@ -3,7 +3,7 @@
 // Coleção (ex.: Halloween): tem banner na home; clicar nele abre index.html#slug,
 // e a própria home mostra só os vinhos da coleção, com carrinho, estoque e popup
 // iguais aos da vitrine.
-// Aviso (`teaser: true`, ex.: curadoria de Natal "em breve"): o título aparece em cima
+// Aviso (`teaser: true`, ex.: uma promoção "em breve"): o título aparece em cima
 // do banner e não há link nem página, porque ainda não há vinhos para mostrar.
 //
 // Para criar um banner novo: coloque as imagens em colecoes-img/ e acrescente um
@@ -39,11 +39,11 @@
   const NATAL_DISHES = [
     dish('peru', 'Peru de Natal', 'Peru de Natal assado em uma mesa decorada, com taças de vinho',
       ['charming-rabbit-chardonnay', 'deinhard-green-label-riesling']),
-    dish('picanha', 'Picanha', 'Picanha assando no espeto',
-      ['mr-rabbit-tinto-pays-d-oc-igp-syrah']),
+    dish('picanha', 'Churrasco', 'Churrasco: picanha assando no espeto',
+      ['mr-rabbit-tinto-pays-d-oc-igp-syrah', 'sutter-home']),
     dish('bacalhau', 'Bacalhau', 'Prato de bacalhau com acompanhamento, servido quente',
       ['herdade-do-gamito-tinto-alicante-bouschet', 'pescada-blend-verde']),
-    dish('assado', 'Assado', 'Carne assada sendo fatiada',
+    dish('assado', 'Lombo', 'Lombo assado sendo fatiado',
       ['montana-de-chile-classic-chardonnay', 'miolo-wild-ganmay']),
     dish('salmao', 'Salmão', 'Filé de salmão grelhado com aspargos',
       ['mon-bouquet-de-provence', 'romanica-pinot-grigio'])
@@ -51,16 +51,7 @@
 
   const COLLECTIONS = [
     {
-      slug: 'natal-aviso',
-      teaser: true,
-      title: 'Em breve teremos uma curadoria especial de Natal!',
-      bannerAlt: 'Mesa de ceia de Natal com peru assado e taças de vinho tinto, com árvore enfeitada e Papai Noel ao fundo',
-      bannerDesktop: 'colecoes-img/natal-desktop.jpg',
-      bannerMobile: 'colecoes-img/natal-mobile.jpg'
-    },
-    {
       slug: 'natal',
-      hidden: true,
       title: 'Curadoria de Natal',
       intro: 'Os pratos da ceia e os vinhos que escolhemos para acompanhar cada um.',
       ctaText: 'Ver a curadoria',

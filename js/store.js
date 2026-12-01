@@ -441,7 +441,7 @@
         '<a class="banner-link" href="#' + esc(c.slug) + '">' +
           '<picture>' +
             '<source media="(max-width: 600px)" srcset="' + esc(c.bannerMobile) + '">' +
-            '<img src="' + esc(c.bannerDesktop) + '" alt="' + esc(c.bannerAlt) + '" width="1600" height="533">' +
+            '<img src="' + esc(c.bannerDesktop) + '" alt="' + esc(c.bannerAlt) + '" width="1600" height="640">' +
           '</picture>' +
           '<span class="banner-cta">' + esc(c.ctaText) + ' &rarr;</span>' +
         '</a>';
@@ -473,7 +473,7 @@
 
   // ---------------------------------------------- curadoria por pratos ----
   // Cada prato: a animação e os vinhos que o acompanham. Na tela larga o CSS põe
-  // os vinhos à esquerda; no celular a animação vem em cima.
+  // a animação à esquerda e os vinhos à direita; no celular ela vem em cima.
   function dishesHtml(collection) {
     var dishes = window.Colecoes.availableDishes(collection, function (slug) { return Catalog.isSoldOut(slug, state.stock); });
     if (!dishes.length) return '<p class="search-empty">Os vinhos desta curadoria estão esgotados no momento.</p>';

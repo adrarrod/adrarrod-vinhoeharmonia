@@ -384,17 +384,17 @@ Os banners no alto da home (antes das Harmonizações) vêm de `js/colecoes.js`.
 dois tipos:
 
 - **Aviso** (`teaser: true`): o título aparece **em cima** da imagem e não há link
-  nem página. Hoje a home mostra o aviso **"Em breve teremos uma curadoria
-  especial de Natal!"** (imagens em `colecoes-img/natal-*.jpg`). Ele não tem
-  prazo: fica no ar até ser tirado de `js/colecoes.js` (ou até ganhar um
-  `until`).
+  nem página. Hoje não há nenhum aviso no ar: a home mostra o banner da
+  **Curadoria de Natal** (imagens em `colecoes-img/natal-*.jpg`), com o botão
+  "Ver a curadoria". Ele não tem prazo: fica no ar até ser tirado de
+  `js/colecoes.js` (ou até ganhar um `until`).
 - **Coleção** (ex.: Halloween, Natal, Black Friday): o banner tem um botão; clicar
   abre `index.html#slug`, e a própria home passa a mostrar só os vinhos da
   coleção, com carrinho, estoque, popup e busca iguais aos da vitrine ("← Voltar
   à loja" ou o botão voltar do navegador retornam). O link `index.html#slug` pode
   ser compartilhado. A coleção **Black Friday** (botão "Ver as ofertas") só
   aparece com a promoção **ligada** no painel; nesse caso ela fica abaixo do
-  aviso de Natal. O aviso "Estamos preparando a Black Friday" e a coleção do
+  banner de Natal. O aviso "Estamos preparando a Black Friday" e a coleção do
   Halloween foram removidos (links antigos, como `index.html#halloween`, apenas
   abrem a loja).
 - **`showWhen`:** liga um banner ao interruptor da promoção: `'promo-on'` só
@@ -403,7 +403,7 @@ dois tipos:
 Para criar um banner novo:
 
 1. Coloque dois recortes da imagem em `colecoes-img/`: um largo para o computador
-   (ex.: 1600x640, ou 3:1) e um mais fechado para o celular (2:1, ex. 960x480).
+   (5:2, ex.: 1600x640) e um mais fechado para o celular (2:1, ex. 960x480).
    Confira se o texto da imagem não é cortado nos dois.
 2. Em `js/colecoes.js`, acrescente um objeto a `COLLECTIONS` com `slug` (letras
    minúsculas, números e hífen — é o que aparece depois do `#`), `title`,
@@ -422,16 +422,16 @@ falha até você tirá-lo também de `wines`.
 ## Curadoria de Natal
 
 Página dentro da própria loja, em **`index.html#natal`**
-(no ar: `https://vinho-harmonia.vercel.app/#natal`). Cinco pratos, cada um com
-uma animação e os vinhos que o acompanham, com o mesmo carrinho, estoque, popup
-e finalização da vitrine.
+(no ar: `https://vinho-harmonia.vercel.app/#natal`). Cinco pratos (Peru de Natal,
+Churrasco, Bacalhau, Lombo e Salmão), cada um com uma animação à esquerda e os
+vinhos à direita (no celular, a animação em cima), com o mesmo carrinho, estoque,
+popup e finalização da vitrine.
 
-- **Por enquanto está escondida** (`hidden: true` em `js/colecoes.js`): não há
-  banner nem link para ela, e a home continua com o aviso "Em breve". Quem tiver
-  o endereço consegue abrir e comprar.
-- **Para abrir ao público:** em `js/colecoes.js`, tire o aviso `natal-aviso` e a
-  linha `hidden: true` da coleção `natal`. O banner de Natal passa a ter o botão
-  "Ver a curadoria". Atualize os testes e o `CACHE_NAME` em `sw.js`.
+- **Como o cliente chega:** pelo banner de Natal na home, botão **"Ver a
+  curadoria"**.
+- **Para tirar do ar depois do Natal:** em `js/colecoes.js`, remova a coleção
+  `natal` (ou acrescente `until`), ajuste os testes e o `CACHE_NAME` em `sw.js`.
+  Para esconder só o banner e manter o endereço funcionando, use `hidden: true`.
 - **Trocar vinhos de um prato:** lista `NATAL_DISHES` em `js/colecoes.js` (e a
   lista `MENU_DE_NATAL` em `test/natal.test.js`).
 - **Estoque:** vinho esgotado some do prato; prato sem nenhum vinho some da

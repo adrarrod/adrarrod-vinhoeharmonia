@@ -236,7 +236,7 @@ input, select, textarea { font-size: max(16px, 1em); }
   box-shadow: var(--shadow-soft);
   text-decoration: none;
 }
-.banner-link img { width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; background: #14090d; }
+.banner-link img { width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; background: #14090d; }
 .banner-cta {
   position: absolute;
   left: 50%; bottom: 7%;
@@ -251,7 +251,7 @@ input, select, textarea { font-size: max(16px, 1em); }
   box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
 @media (hover: hover) and (pointer: fine) { .banner-link:hover .banner-cta { background: var(--gold-soft); } }
-/* Aviso (ex.: curadoria de Natal "em breve"): título em cima, imagem embaixo, sem link. */
+/* Aviso (ex.: uma promoção "em breve"): título em cima, imagem embaixo, sem link. */
 .banner-teaser { text-align: center; }
 .banner-teaser-title {
   margin: 0 0 10px;
@@ -316,9 +316,9 @@ input, select, textarea { font-size: max(16px, 1em); }
 .prato-vinhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
 /* Prato com um vinho só: o cartão fica no meio, sem ocupar a largura toda. */
 .prato-vinhos.is-single { grid-template-columns: minmax(0, 230px); justify-content: center; }
-/* Tela larga: vinhos à esquerda, animação à direita. */
+/* Tela larga: animação à esquerda, vinhos à direita. */
 @media (min-width: 820px) {
-  .prato-cena { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "vinhos video"; gap: 18px; align-items: center; }
+  .prato-cena { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "video vinhos"; gap: 18px; align-items: center; }
   .prato-vinhos { grid-area: vinhos; }
   .prato-video { grid-area: video; }
 }

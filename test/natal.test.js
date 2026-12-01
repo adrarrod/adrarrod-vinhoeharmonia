@@ -15,9 +15,9 @@ const DAY = new Date(2026, 11, 1);
 // A lista que o dono da loja passou, prato a prato.
 const MENU_DE_NATAL = [
   ['Peru de Natal', 'peru', ['charming-rabbit-chardonnay', 'deinhard-green-label-riesling']],
-  ['Picanha', 'picanha', ['mr-rabbit-tinto-pays-d-oc-igp-syrah']],
+  ['Churrasco', 'picanha', ['mr-rabbit-tinto-pays-d-oc-igp-syrah', 'sutter-home']],
   ['Bacalhau', 'bacalhau', ['herdade-do-gamito-tinto-alicante-bouschet', 'pescada-blend-verde']],
-  ['Assado', 'assado', ['montana-de-chile-classic-chardonnay', 'miolo-wild-ganmay']],
+  ['Lombo', 'assado', ['montana-de-chile-classic-chardonnay', 'miolo-wild-ganmay']],
   ['Salmão', 'salmao', ['mon-bouquet-de-provence', 'romanica-pinot-grigio']]
 ];
 
@@ -33,10 +33,13 @@ test('its wine list is the dishes\' wines, so cart, stock and counters work like
   assert.deepEqual(natal().wines, MENU_DE_NATAL.flatMap((d) => d[2]));
 });
 
-test('while it is being reviewed the page has no banner on the home, but opens by its own address', () => {
-  assert.equal(natal().hidden, true);
-  assert.deepEqual(Colecoes.activeCollections(DAY).map((c) => c.slug), ['natal-aviso']);
-  assert.deepEqual(Colecoes.activeCollections(DAY, undefined, { promo: true }).map((c) => c.slug), ['natal-aviso', 'black-friday']);
+test('the home shows the Christmas banner with a button to the curation', () => {
+  const c = natal();
+  assert.equal(c.hidden, undefined, 'open to the public');
+  assert.equal(c.teaser, undefined, 'the banner is a link');
+  assert.equal(c.ctaText, 'Ver a curadoria');
+  assert.equal(c.until, undefined, 'stays up until we are asked to take it down');
+  assert.deepEqual(Colecoes.activeCollections(DAY).map((x) => x.slug), ['natal']);
   assert.equal(Colecoes.findActive('natal', DAY).slug, 'natal');
 });
 
@@ -50,7 +53,7 @@ test('a sold-out wine leaves its dish, and a dish with no wine left is not shown
   const all = Colecoes.availableDishes(natal(), () => false);
   assert.equal(all.length, 5);
 
-  const gone = new Set(['deinhard-green-label-riesling', 'mr-rabbit-tinto-pays-d-oc-igp-syrah']);
+  const gone = new Set(['deinhard-green-label-riesling', 'mr-rabbit-tinto-pays-d-oc-igp-syrah', 'sutter-home']);
   const left = Colecoes.availableDishes(natal(), (slug) => gone.has(slug));
   assert.deepEqual(left.map((d) => d.id), ['peru', 'bacalhau', 'assado', 'salmao']);
   assert.deepEqual(left[0].wines, ['charming-rabbit-chardonnay']);
@@ -60,6 +63,16 @@ test('a sold-out wine leaves its dish, and a dish with no wine left is not shown
 test('checking what is available does not change the saved list', () => {
   Colecoes.availableDishes(natal(), () => true);
   assert.deepEqual(natal().dishes.map((d) => d.wines), MENU_DE_NATAL.map((d) => d[2]));
+});
+
+test('on a wide screen the animation is on the left and the wines on the right', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8');
+  const start = css.indexOf('/* Tela larga: animação à esquerda');
+  assert.ok(start !== -1, 'wide screen block missing');
+  const block = css.slice(start, start + 600);
+  assert.match(block, /@media \(min-width: 820px\)/);
+  assert.match(block, /grid-template-areas: "video vinhos";/);
+  assert.match(block, /grid-template-columns: minmax\(0, 7fr\) minmax\(0, 5fr\);/, 'the animation keeps the wider column');
 });
 
 test('each dish has its video, a cover picture and a text for who cannot see it', () => {
@@ -122,4 +135,29 @@ test('the app cache leaves videos to the browser, which iPhone needs to play the
   const answers = serviceWorker();
   assert.equal(answers('https://loja.example/natal-video/peru.mp4'), false);
   assert.equal(answers('https://loja.example/css/styles.css'), true);
+});
+
+// Largura e altura de um JPEG, lidas do próprio arquivo.
+function jpegSize(file) {
+  const buf = fs.readFileSync(path.join(ROOT, file));
+  for (let i = 2; i + 9 < buf.length;) {
+    const marker = buf[i + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  throw new Error('no size in ' + file);
+}
+
+test('the banner with a button shows the whole picture: nothing is cut at the top or bottom', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8');
+  const wide = /\.banner-link img \{[^}]*aspect-ratio: (\d+) \/ (\d+);/.exec(css);
+  assert.ok(wide, 'banner ratio not found');
+  for (const c of Colecoes.COLLECTIONS.filter((x) => !x.teaser)) {
+    const size = jpegSize(c.bannerDesktop);
+    assert.equal(size.width / size.height, wide[1] / wide[2], `${c.slug} desktop`);
+    const phone = jpegSize(c.bannerMobile);
+    assert.equal(phone.width / phone.height, 2, `${c.slug} phone (2:1)`);
+  }
 });
