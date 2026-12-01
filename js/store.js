@@ -464,8 +464,79 @@
     $('#colecao-title').textContent = collection.title;
     $('#colecao-intro').textContent = collection.intro;
     $('#colecao-count').textContent = wines.length + ' rótulos';
-    $('#colecao-grid').innerHTML = wines.map(cardTemplate).join('');
+    var grid = $('#colecao-grid');
+    grid.className = collection.dishes ? 'pratos' : 'grid';
+    grid.innerHTML = collection.dishes ? dishesHtml(collection) : wines.map(cardTemplate).join('');
     applyStockToCards();
+    initDishVideos();
+  }
+
+  // ---------------------------------------------- curadoria por pratos ----
+  // Cada prato: a animação e os vinhos que o acompanham. Na tela larga o CSS põe
+  // os vinhos à esquerda; no celular a animação vem em cima.
+  function dishesHtml(collection) {
+    var dishes = window.Colecoes.availableDishes(collection, function (slug) { return Catalog.isSoldOut(slug, state.stock); });
+    if (!dishes.length) return '<p class="search-empty">Os vinhos desta curadoria estão esgotados no momento.</p>';
+    return dishes.map(function (dish) {
+      var wines = dish.wines.map(function (slug) { return Catalog.findBySlug(slug); }).filter(Boolean);
+      return '' +
+        '<section class="prato" aria-labelledby="prato-' + esc(dish.id) + '">' +
+          '<h3 class="prato-titulo" id="prato-' + esc(dish.id) + '">' + esc(dish.title) + '</h3>' +
+          '<div class="prato-cena">' +
+            '<figure class="prato-video">' +
+              '<video muted loop playsinline preload="none" disablepictureinpicture width="960" height="540" ' +
+                'poster="' + esc(dish.poster) + '" src="' + esc(dish.video) + '" aria-label="' + esc(dish.alt) + '"></video>' +
+              '<button class="video-toggle" type="button" data-video-toggle aria-label="Tocar animação">&#9654;</button>' +
+            '</figure>' +
+            '<div class="prato-vinhos' + (wines.length === 1 ? ' is-single' : '') + '">' + wines.map(cardTemplate).join('') + '</div>' +
+          '</div>' +
+        '</section>';
+    }).join('');
+  }
+
+  var dishObserver = null;
+
+  // O navegador pode recusar tocar (economia de bateria, por exemplo): a capa
+  // continua na tela e o botão permite tentar de novo.
+  function playVideo(video) {
+    var playing = video.play();
+    if (playing && playing.catch) playing.catch(function () {});
+  }
+
+  function syncVideoButton(video) {
+    var button = video.parentNode.querySelector('[data-video-toggle]');
+    button.innerHTML = video.paused ? '&#9654;' : '&#10074;&#10074;';
+    button.setAttribute('aria-label', video.paused ? 'Tocar animação' : 'Pausar animação');
+  }
+
+  function toggleDishVideo(button) {
+    var video = button.parentNode.querySelector('video');
+    if (video.paused) { delete video.dataset.stopped; playVideo(video); return; }
+    // quem pausou não quer que volte sozinho ao rolar a página
+    video.dataset.stopped = 'true';
+    video.pause();
+  }
+
+  // Cada animação só baixa e toca quando aparece na tela, e para quando sai. Quem
+  // pediu menos movimento no aparelho vê a capa e toca se quiser.
+  function initDishVideos() {
+    if (dishObserver) { dishObserver.disconnect(); dishObserver = null; }
+    var videos = $$('#colecao-grid video');
+    videos.forEach(function (video) {
+      video.muted = true; // sem isso o navegador não deixa começar sozinho
+      video.addEventListener('play', function () { syncVideoButton(video); });
+      video.addEventListener('pause', function () { syncVideoButton(video); });
+    });
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!videos.length || calm || typeof IntersectionObserver === 'undefined') return;
+    dishObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (!entry.isIntersecting) video.pause();
+        else if (!video.dataset.stopped) playVideo(video);
+      });
+    }, { threshold: 0.35 });
+    videos.forEach(function (video) { dishObserver.observe(video); });
   }
 
   function routeCollection() {
@@ -489,6 +560,8 @@
         window.location.hash = '';
         return;
       }
+      var videoButton = event.target.closest('[data-video-toggle]');
+      if (videoButton) { toggleDishVideo(videoButton); return; }
       handleCatalogClick(event);
     });
 

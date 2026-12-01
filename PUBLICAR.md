@@ -419,6 +419,31 @@ NÃO aparece. Para estender, mude essa data; para deixá-lo no ar sem prazo, apa
 a linha `until`. Se um vinho de uma coleção for tirado do catálogo, o `npm test`
 falha até você tirá-lo também de `wines`.
 
+## Curadoria de Natal
+
+Página dentro da própria loja, em **`index.html#natal`**
+(no ar: `https://vinho-harmonia.vercel.app/#natal`). Cinco pratos, cada um com
+uma animação e os vinhos que o acompanham, com o mesmo carrinho, estoque, popup
+e finalização da vitrine.
+
+- **Por enquanto está escondida** (`hidden: true` em `js/colecoes.js`): não há
+  banner nem link para ela, e a home continua com o aviso "Em breve". Quem tiver
+  o endereço consegue abrir e comprar.
+- **Para abrir ao público:** em `js/colecoes.js`, tire o aviso `natal-aviso` e a
+  linha `hidden: true` da coleção `natal`. O banner de Natal passa a ter o botão
+  "Ver a curadoria". Atualize os testes e o `CACHE_NAME` em `sw.js`.
+- **Trocar vinhos de um prato:** lista `NATAL_DISHES` em `js/colecoes.js` (e a
+  lista `MENU_DE_NATAL` em `test/natal.test.js`).
+- **Estoque:** vinho esgotado some do prato; prato sem nenhum vinho some da
+  página. Volta sozinho quando o estoque for reposto.
+- **Animações:** tocam sem som, em repetição, só quando aparecem na tela, com
+  botão de pausar. Quem pediu menos movimento no aparelho vê a capa e toca se
+  quiser.
+- **Arquivos:** `natal-video/` tem a versão leve de cada vídeo (960x540, sem
+  som) e a capa. Os originais ficam em `Animações/`, só no seu computador (fora
+  do GitHub e do site). Vídeo novo precisa ser comprimido antes: o teste recusa
+  arquivo acima de 1,2 MB, com som ou que só comece depois de baixar inteiro.
+
 ## Harmonizações (faixa da home e página de explicação)
 
 A faixa "Harmonizações" da home (antes da lista de vinhos) e a página

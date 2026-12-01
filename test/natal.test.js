@@ -1,0 +1,125 @@
+// test/natal.test.js — curadoria de Natal (index.html#natal)
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const Catalog = require('../js/catalog.js');
+const Colecoes = require('../js/colecoes.js');
+
+const ROOT = path.join(__dirname, '..');
+const VIDEO_DIR = path.join(ROOT, 'natal-video');
+const natal = () => Colecoes.COLLECTIONS.find((c) => c.slug === 'natal');
+const DAY = new Date(2026, 11, 1);
+
+// A lista que o dono da loja passou, prato a prato.
+const MENU_DE_NATAL = [
+  ['Peru de Natal', 'peru', ['charming-rabbit-chardonnay', 'deinhard-green-label-riesling']],
+  ['Picanha', 'picanha', ['mr-rabbit-tinto-pays-d-oc-igp-syrah']],
+  ['Bacalhau', 'bacalhau', ['herdade-do-gamito-tinto-alicante-bouschet', 'pescada-blend-verde']],
+  ['Assado', 'assado', ['montana-de-chile-classic-chardonnay', 'miolo-wild-ganmay']],
+  ['Salmão', 'salmao', ['mon-bouquet-de-provence', 'romanica-pinot-grigio']]
+];
+
+test('the Christmas page has the five dishes in order, each with its wines', () => {
+  const c = natal();
+  assert.ok(c, 'christmas collection missing');
+  assert.equal(c.title, 'Curadoria de Natal');
+  assert.deepEqual(c.dishes.map((d) => [d.title, d.id, d.wines]), MENU_DE_NATAL);
+  for (const [, , wines] of MENU_DE_NATAL) for (const slug of wines) assert.ok(Catalog.findBySlug(slug), slug);
+});
+
+test('its wine list is the dishes\' wines, so cart, stock and counters work like any collection', () => {
+  assert.deepEqual(natal().wines, MENU_DE_NATAL.flatMap((d) => d[2]));
+});
+
+test('while it is being reviewed the page has no banner on the home, but opens by its own address', () => {
+  assert.equal(natal().hidden, true);
+  assert.deepEqual(Colecoes.activeCollections(DAY).map((c) => c.slug), ['natal-aviso']);
+  assert.deepEqual(Colecoes.activeCollections(DAY, undefined, { promo: true }).map((c) => c.slug), ['natal-aviso', 'black-friday']);
+  assert.equal(Colecoes.findActive('natal', DAY).slug, 'natal');
+});
+
+test('a hidden collection never shows a banner, whatever the list', () => {
+  const list = [{ slug: 'a', hidden: true, wines: ['3-autores'] }, { slug: 'b', wines: ['3-autores'] }];
+  assert.deepEqual(Colecoes.activeCollections(DAY, list).map((c) => c.slug), ['b']);
+  assert.equal(Colecoes.findActive('a', DAY, list).slug, 'a');
+});
+
+test('a sold-out wine leaves its dish, and a dish with no wine left is not shown', () => {
+  const all = Colecoes.availableDishes(natal(), () => false);
+  assert.equal(all.length, 5);
+
+  const gone = new Set(['deinhard-green-label-riesling', 'mr-rabbit-tinto-pays-d-oc-igp-syrah']);
+  const left = Colecoes.availableDishes(natal(), (slug) => gone.has(slug));
+  assert.deepEqual(left.map((d) => d.id), ['peru', 'bacalhau', 'assado', 'salmao']);
+  assert.deepEqual(left[0].wines, ['charming-rabbit-chardonnay']);
+  assert.equal(left[0].title, 'Peru de Natal');
+});
+
+test('checking what is available does not change the saved list', () => {
+  Colecoes.availableDishes(natal(), () => true);
+  assert.deepEqual(natal().dishes.map((d) => d.wines), MENU_DE_NATAL.map((d) => d[2]));
+});
+
+test('each dish has its video, a cover picture and a text for who cannot see it', () => {
+  const expected = [];
+  for (const d of natal().dishes) {
+    assert.equal(d.video, `natal-video/${d.id}.mp4`);
+    assert.equal(d.poster, `natal-video/${d.id}.jpg`);
+    assert.ok(d.alt && d.alt.length > 10, d.id);
+    expected.push(`${d.id}.mp4`, `${d.id}.jpg`);
+  }
+  assert.deepEqual(fs.readdirSync(VIDEO_DIR).sort(), expected.sort());
+});
+
+// Nomes das "caixas" principais de um MP4, na ordem em que aparecem no arquivo.
+function topBoxes(buf) {
+  const names = [];
+  for (let i = 0; i + 8 <= buf.length;) {
+    const size = buf.readUInt32BE(i);
+    names.push(buf.toString('latin1', i + 4, i + 8));
+    if (size < 8) break;
+    i += size;
+  }
+  return names;
+}
+
+test('the videos are light, silent and ready to start before downloading entirely', () => {
+  for (const d of natal().dishes) {
+    const buf = fs.readFileSync(path.join(ROOT, d.video));
+    assert.ok(buf.length < 1.2 * 1024 * 1024, `${d.id} weighs ${buf.length} bytes`);
+    assert.ok(!buf.includes(Buffer.from('soun', 'latin1')), `${d.id} still has an audio track`);
+    const boxes = topBoxes(buf);
+    assert.ok(boxes.indexOf('moov') !== -1 && boxes.indexOf('moov') < boxes.indexOf('mdat'), `${d.id} index is at the end`);
+    assert.ok(fs.statSync(path.join(ROOT, d.poster)).size < 150 * 1024, `${d.id} cover is heavy`);
+  }
+});
+
+test('the original heavy videos stay on the computer: not in git and not published', () => {
+  for (const file of ['.gitignore', '.vercelignore']) {
+    const lines = fs.readFileSync(path.join(ROOT, file), 'utf8').split(/\r?\n/);
+    assert.ok(lines.includes('Animações/'), file);
+  }
+});
+
+// Roda o sw.js de verdade com um "navegador" de mentira.
+function serviceWorker() {
+  const handlers = {};
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), {
+    self: { addEventListener: (name, fn) => { handlers[name] = fn; }, skipWaiting() {}, clients: { claim() {} } },
+    caches: { match: async () => undefined, open: async () => ({ addAll: async () => {} }), keys: async () => [], delete: async () => true },
+    fetch: async () => ({})
+  });
+  return (url) => {
+    let answered = false;
+    handlers.fetch({ request: { method: 'GET', url }, respondWith: () => { answered = true; } });
+    return answered;
+  };
+}
+
+test('the app cache leaves videos to the browser, which iPhone needs to play them', () => {
+  const answers = serviceWorker();
+  assert.equal(answers('https://loja.example/natal-video/peru.mp4'), false);
+  assert.equal(answers('https://loja.example/css/styles.css'), true);
+});
