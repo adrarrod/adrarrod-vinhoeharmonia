@@ -162,3 +162,14 @@ test('the banner with a button shows the whole picture: nothing is cut at the to
     assert.equal(phone.width / phone.height, 2, `${c.slug} phone (2:1)`);
   }
 });
+
+test('the Christmas banner uses the sleigh picture, with its own text for who cannot see it', () => {
+  const c = natal();
+  assert.equal(c.bannerDesktop, 'colecoes-img/natal-renas-desktop.jpg');
+  assert.equal(c.bannerMobile, 'colecoes-img/natal-renas-mobile.jpg');
+  assert.match(c.bannerAlt, /Papai Noel/);
+  assert.match(c.bannerAlt, /trenó/);
+  assert.match(c.bannerAlt, /renas/);
+  const left = fs.readdirSync(path.join(ROOT, 'colecoes-img')).filter((f) => /^natal-(desktop|mobile)\.jpg$/.test(f));
+  assert.deepEqual(left, [], 'old Christmas banner pictures were removed');
+});

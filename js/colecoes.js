@@ -57,9 +57,9 @@
       title: 'Curadoria de Natal',
       intro: 'Os pratos da ceia e os vinhos que escolhemos para acompanhar cada um.',
       ctaText: 'Ver a curadoria',
-      bannerAlt: 'Banner da curadoria de Natal: toque para ver os pratos e os vinhos',
-      bannerDesktop: 'colecoes-img/natal-desktop.jpg',
-      bannerMobile: 'colecoes-img/natal-mobile.jpg',
+      bannerAlt: 'Banner da curadoria de Natal: o Papai Noel em seu trenó, puxado por renas, voa sobre uma floresta nevada diante de uma árvore de Natal de luzes; toque para ver os pratos e os vinhos',
+      bannerDesktop: 'colecoes-img/natal-renas-desktop.jpg',
+      bannerMobile: 'colecoes-img/natal-renas-mobile.jpg',
       dishes: NATAL_DISHES,
       wines: NATAL_DISHES.reduce((all, d) => all.concat(d.wines), [])
     },
