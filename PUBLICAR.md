@@ -464,9 +464,11 @@ popup e finalização da vitrine.
 ## Harmonizações (faixa da home e página de explicação)
 
 A faixa "Harmonizações" da home (antes da lista de vinhos) e a página
-`harmonizacao.html` leem os pratos de `js/harmonizacao.js`. Cada card da home leva
-à seção do mesmo prato na página (`harmonizacao.html#slug`). Para acrescentar um
-prato novo:
+`harmonizacao.html` leem os pratos de `js/harmonizacao.js`. A home mostra **três
+cartões** (Pizza, Carnes e Peixes), lado a lado e sem rolagem; a lista `HOME`, no
+fim desse arquivo, diz quais e com que título. A página de explicação mostra todos
+os pratos. Cada card da home leva à seção do mesmo prato na página
+(`harmonizacao.html#slug`). Para acrescentar um prato novo:
 
 1. Coloque a foto em `harmonizacao-img/` (de preferência 960x600, horizontal,
    `.jpg`).

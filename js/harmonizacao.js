@@ -1,6 +1,7 @@
 // js/harmonizacao.js — tipos de prato da faixa "Harmonizações" (home) e da
 // página harmonizacao.html. Para acrescentar um prato: coloque a ilustração em
-// harmonizacao-img/ e acrescente um objeto ao fim de TYPES.
+// harmonizacao-img/ e acrescente um objeto ao fim de TYPES. A home mostra só os
+// três de HOME (no fim do arquivo); a página de explicação mostra todos.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -86,5 +87,9 @@
     return 'harmonizacao.html#' + type.slug;
   }
 
-  return { TYPES, pageUrl };
+  // Os três cartões da home, lado a lado: [prato, título no cartão].
+  const HOME = [['pizza', 'Pizza'], ['carnes-vermelhas', 'Carnes'], ['peixes', 'Peixes']];
+  const HOME_CARDS = HOME.map(([slug, title]) => Object.assign({}, TYPES.find((t) => t.slug === slug), { title }));
+
+  return { TYPES, HOME_CARDS, pageUrl };
 });

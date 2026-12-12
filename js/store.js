@@ -361,15 +361,15 @@
   }
 
   // ------------------------------------------------------- harmonizações ---
-  // Faixa deslizável de pratos (dados em js/harmonizacao.js). Cada card leva à
-  // seção correspondente de harmonizacao.html.
+  // Três cartões de pratos, lado a lado (dados em js/harmonizacao.js). Cada um leva
+  // à seção correspondente de harmonizacao.html.
   function initHarmonization() {
     var section = $('#harmonizacoes');
     var track = $('#hz-track');
     var Hz = window.Harmonizacao;
     if (!section || !track || !Hz) { if (section) section.hidden = true; return; }
 
-    track.innerHTML = Hz.TYPES.map(function (type) {
+    track.innerHTML = Hz.HOME_CARDS.map(function (type) {
       return '' +
         '<article class="hz-card">' +
           '<img src="' + esc(type.image) + '" alt="' + esc(type.imageAlt) + '" loading="lazy" width="960" height="600">' +
@@ -380,31 +380,6 @@
           '</div>' +
         '</article>';
     }).join('');
-
-    var prev = $('#hz-prev');
-    var next = $('#hz-next');
-
-    function step(direction) {
-      var card = $('.hz-card', track);
-      var gap = parseFloat(getComputedStyle(track).columnGap) || 14;
-      var by = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.8;
-      track.scrollBy({ left: direction * by, behavior: 'smooth' });
-    }
-
-    function updateArrows() {
-      var max = track.scrollWidth - track.clientWidth;
-      var overflow = max > 4;
-      prev.hidden = !overflow;
-      next.hidden = !overflow;
-      prev.disabled = track.scrollLeft <= 2;
-      next.disabled = track.scrollLeft >= max - 2;
-    }
-
-    prev.addEventListener('click', function () { step(-1); });
-    next.addEventListener('click', function () { step(1); });
-    track.addEventListener('scroll', updateArrows, { passive: true });
-    window.addEventListener('resize', updateArrows);
-    updateArrows();
   }
 
   // ------------------------------------------------------------- coleções ---

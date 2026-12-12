@@ -7,7 +7,7 @@ const Hz = require('../js/harmonizacao.js');
 
 const IMG_DIR = path.join(__dirname, '..', 'harmonizacao-img');
 
-test('Harmonizações lists the five dishes, in the order shown on the home', () => {
+test('the explanation page keeps the five dishes, in order', () => {
   assert.deepEqual(
     Hz.TYPES.map((t) => t.slug),
     ['pizza', 'carnes-vermelhas', 'carnes-brancas', 'peixes', 'massas']
@@ -48,4 +48,27 @@ test('every image exists in harmonizacao-img/ and nothing else is left there', (
   for (const file of files) {
     assert.ok(expected.has(file), `unexpected file in harmonizacao-img/: ${file}`);
   }
+});
+
+test('the home shows three cards only: Pizza, Carnes and Peixes, each opening its own explanation', () => {
+  assert.deepEqual(
+    Hz.HOME_CARDS.map((t) => [t.title, Hz.pageUrl(t)]),
+    [['Pizza', 'harmonizacao.html#pizza'], ['Carnes', 'harmonizacao.html#carnes-vermelhas'], ['Peixes', 'harmonizacao.html#peixes']]
+  );
+  for (const card of Hz.HOME_CARDS) {
+    const type = Hz.TYPES.find((t) => t.slug === card.slug);
+    assert.equal(card.image, type.image);
+    assert.equal(card.cardText, type.cardText);
+  }
+  assert.equal(Hz.TYPES.find((t) => t.slug === 'carnes-vermelhas').title, 'Carnes Vermelhas', 'the page keeps the full name');
+});
+
+test('the three cards sit side by side without scrolling: no arrows and no sideways track', () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  assert.doesNotMatch(read('index.html'), /hz-prev|hz-next|hz-arrow|hz-carousel/);
+  assert.doesNotMatch(read('css/styles.css'), /\.hz-arrow/);
+  const track = /\.hz-track \{([^}]*)\}/.exec(read('css/styles.css'))[1];
+  assert.match(track, /display: grid;/);
+  assert.doesNotMatch(track, /overflow-x|scroll-snap/);
+  assert.match(read('js/store.js'), /Hz\.HOME_CARDS/);
 });
