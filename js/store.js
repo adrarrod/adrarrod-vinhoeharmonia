@@ -277,7 +277,7 @@
               '<span class="qty" data-qty>1</span>' +
               '<button type="button" data-step="1" aria-label="Aumentar quantidade">+</button>' +
             '</div>' +
-            '<button class="btn btn-add" type="button" data-add="' + esc(wine.slug) + '">Adicionar</button>' +
+            '<button class="btn btn-gold btn-add" type="button" data-add="' + esc(wine.slug) + '">Adicionar</button>' +
           '</div>' +
         '</div>' +
       '</article>';
