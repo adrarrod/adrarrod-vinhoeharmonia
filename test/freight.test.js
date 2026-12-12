@@ -90,3 +90,39 @@ test('falls back gracefully if the Melhor Envio call fails', async () => {
   const result = await quoteFreight(deps, { cep: '20000-000', subtotal: 100 });
   assert.deepEqual(result, { cost: 15, free: false, source: 'fallback' });
 });
+
+// Sem registro, o frete caía no valor fixo e ninguém sabia por quê.
+function quoteWithLog(env, token, response) {
+  const lines = [];
+  const deps = {
+    env, execute: async () => ({ rows: [] }), db: fakeDb(token),
+    fetchImpl: async () => response,
+    log: (message) => lines.push(message)
+  };
+  return quoteFreight(deps, { cep: '01310-100', subtotal: 100 }).then((result) => ({ result, lines }));
+}
+
+test('the reason for the flat-rate fallback is logged: origin CEP missing', async () => {
+  const { lines } = await quoteWithLog({}, 'tok');
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /MELHOR_ENVIO_CEP_ORIGEM/);
+});
+
+test('the reason is logged when Melhor Envio is not connected', async () => {
+  const { lines } = await quoteWithLog({ MELHOR_ENVIO_CEP_ORIGEM: '01000-000' }, null);
+  assert.match(lines.join(' '), /not connected|no valid token/i);
+});
+
+test('the reason is logged when Melhor Envio answers with an error, without leaking the token', async () => {
+  const { result, lines } = await quoteWithLog({ MELHOR_ENVIO_CEP_ORIGEM: '01000-000' }, 'SECRET-TOKEN', { ok: false, status: 401, json: async () => ({}) });
+  assert.equal(result.source, 'fallback');
+  assert.match(lines.join(' '), /melhor envio http 401/);
+  assert.doesNotMatch(lines.join(' '), /SECRET-TOKEN/);
+});
+
+test('nothing is logged when the quote works', async () => {
+  const ok = { ok: true, json: async () => [{ price: '22.10' }] };
+  const { result, lines } = await quoteWithLog({ MELHOR_ENVIO_CEP_ORIGEM: '01000-000' }, 'tok', ok);
+  assert.equal(result.source, 'melhor-envio');
+  assert.deepEqual(lines, []);
+});
