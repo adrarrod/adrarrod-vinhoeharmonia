@@ -14,7 +14,7 @@
 - Every module under `/lib` and `/js` that contains logic (not DOM/HTTP wiring) must be dependency-injected so it is testable without a live database, Mercado Pago, or Melhor Envio.
 - Free shipping threshold is **R$150** everywhere it's referenced (progress bar, fallback freight, real Melhor Envio override).
 - Coupon `PRIMEIRA10` = 10% off subtotal. This is the only coupon in v1.
-- PIX key is `contato@vinhoharmonia.com.br` (confirmed by user).
+- PIX key is `contato@vinhoeharmonia.com.br` (confirmed by user).
 - No WhatsApp anywhere in the flow — confirmation is on-screen; store owner uses `/admin`.
 - Age gate: 18+ modal on entry, and `birthDate` in checkout must compute to 18+ or the order is rejected.
 - The system must run end-to-end with **no Mercado Pago / Melhor Envio credentials configured** (fallback freight, PIX-only payment) — this is the default state until the user adds real tokens later.
@@ -69,7 +69,7 @@ SITE_URL=https://vinhoeharmonia.vercel.app
 # PIX_KEY is documentation only, not read by any code: index.html is a static
 # file with no server-side templating, so the PIX key is hardcoded directly in
 # js/store.js (see Task 16). Update it in both places if it ever changes.
-# PIX_KEY=contato@vinhoharmonia.com.br
+# PIX_KEY=contato@vinhoeharmonia.com.br
 ```
 
 - [ ] **Step 3: Create `.gitignore`**
@@ -2195,7 +2195,7 @@ Implement, using `Catalog` and `Pricing` from `window.Catalog`/`window.Pricing` 
 - Cart state kept in a single in-memory array `cart = [{ slug, name, price, qty, note }]`, persisted to `localStorage['vh_cart']` on every change so a refresh doesn't lose it.
 - Floating cart button shows `cart.reduce(sum qty)` and `Pricing.calcSubtotal(cart)` formatted as `R$ 0,00` (use `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`).
 - Cart drawer: free-shipping progress bar driven by `Pricing.freeShippingProgress(subtotal)`; "Harmoniza bem com" cross-sell block computed from the wines already in the cart (`Catalog.suggestPairings` on the highest-value cart item, filtered to exclude wines already in the cart).
-- Checkout bottom sheet: delivery-vs-pickup toggle; on delivery, a CEP field that on blur calls `POST /api/freight-quote` with `{ cep, subtotal }` and shows the returned cost (or "Grátis!" if `free`); required fields matching `orders-service.js`'s `validateOrderPayload` (fullName, birthDate, cpf, phone, email, and address fields when delivery); coupon input calling `Pricing.applyCoupon` client-side for instant feedback; payment method radio (PIX shows the key `contato@vinhoharmonia.com.br` with a copy-to-clipboard button; Cartão calls `POST /api/create-payment` after the order is created and, if `configured: true`, redirects to `initPoint` — if `configured: false`, shows "Pagamento por cartão em configuração, escolha PIX por enquanto" and does not block PIX orders).
+- Checkout bottom sheet: delivery-vs-pickup toggle; on delivery, a CEP field that on blur calls `POST /api/freight-quote` with `{ cep, subtotal }` and shows the returned cost (or "Grátis!" if `free`); required fields matching `orders-service.js`'s `validateOrderPayload` (fullName, birthDate, cpf, phone, email, and address fields when delivery); coupon input calling `Pricing.applyCoupon` client-side for instant feedback; payment method radio (PIX shows the key `contato@vinhoeharmonia.com.br` with a copy-to-clipboard button; Cartão calls `POST /api/create-payment` after the order is created and, if `configured: true`, redirects to `initPoint` — if `configured: false`, shows "Pagamento por cartão em configuração, escolha PIX por enquanto" and does not block PIX orders).
 - The checkout bottom sheet must repeat, above the submit button, the fixed text "Venda proibida para menores de 18 anos" (same wording as the footer).
 - On submit: `POST /api/orders` with the assembled payload; on success, hide the sheet and show a confirmation view with the order id and full summary; save `{ fullName, phone, cart, deliveryType, address }` to `localStorage['vh_last_order']`.
 - "🔁 Repetir último pedido" button: shown at the top of the page only when `localStorage['vh_last_order']` exists; clicking it re-adds that order's `cart` items to the current cart. Separately, whenever the checkout sheet opens, if `localStorage['vh_last_order']` exists, pre-fill the `fullName`, `phone` and (when `deliveryType` was `delivery`) `address` fields from it — the customer can still edit them before submitting.
@@ -2389,7 +2389,7 @@ Em Project Settings → Environment Variables, adicione (veja `.env.example`):
 
 - `ADMIN_PASSWORD` — senha do painel `/admin`.
 - `ADMIN_SESSION_SECRET` — qualquer texto longo e aleatório.
-- `PIX_KEY` — já vem como `contato@vinhoharmonia.com.br`, troque se mudar.
+- `PIX_KEY` — já vem como `contato@vinhoeharmonia.com.br`, troque se mudar.
 - `MP_ACCESS_TOKEN` — token do Mercado Pago (Checkout Pro). Sem ele, o
   pagamento por cartão fica "em configuração" e só PIX funciona — o site
   continua operando normalmente.
@@ -2419,7 +2419,7 @@ Editados em `COUPONS` dentro de `js/pricing.js` (hoje só `PRIMEIRA10` = 10%).
 ## Chave PIX
 
 Como o site é um arquivo estático, a chave PIX fica escrita diretamente em
-`js/store.js` (procure por `contato@vinhoharmonia.com.br`) em vez de vir de
+`js/store.js` (procure por `contato@vinhoeharmonia.com.br`) em vez de vir de
 uma variável de ambiente — troque direto lá se um dia mudar.
 ```
 

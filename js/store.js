@@ -10,7 +10,7 @@
   // ---------------------------------------------------------------- consts --
   // Chave PIX da loja. O frontend é 100% estático (sem templating no servidor),
   // então a chave fica hardcoded aqui. Ver comentário em .env.example.
-  var PIX_KEY = 'contato@vinhoharmonia.com.br';
+  var PIX_KEY = 'contato@vinhoeharmonia.com.br';
 
   var AGE_KEY = 'idade_confirmada';
   var CART_KEY = 'vh_cart';

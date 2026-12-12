@@ -65,6 +65,16 @@ test('the contact e-mail shown on the pages is on the domain that exists', () =>
   assert.match(read('index.html'), /<br>contato@vinhoeharmonia\.com\.br<\/p>/);
 });
 
-test('the PIX key is left exactly as it was: only the owner can say which key the bank has', () => {
-  assert.match(read('js/store.js'), /var PIX_KEY = 'contato@vinhoharmonia\.com\.br';/);
+test('the PIX key shown and copied is the one the owner confirmed, typed with a plain @', () => {
+  const KEY = 'contato@vinhoeharmonia.com.br'; // confirmada pelo dono; só ele sabe a chave do banco
+  assert.ok(read('js/store.js').includes(`var PIX_KEY = '${KEY}';`), 'js/store.js');
+  for (const id of ['pix-key', 'cf-pix-key']) {
+    assert.ok(read('index.html').includes(`id="${id}">${KEY}</span>`), id);
+  }
+  assert.match(KEY, /^[\x21-\x7e]+$/, 'only plain keyboard characters, or the bank will not find it');
+});
+
+test('the address without the "e" is gone from everything the store shows or sends', () => {
+  const files = PAGES.concat(['js/store.js', 'lib/freight.js', '.env.example', 'PUBLICAR.md']);
+  for (const file of files) assert.doesNotMatch(read(file), /@vinhoharmonia\.com\.br/, file);
 });

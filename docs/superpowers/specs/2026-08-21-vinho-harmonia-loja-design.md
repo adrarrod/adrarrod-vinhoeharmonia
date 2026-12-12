@@ -29,7 +29,7 @@ As decisões abaixo resolvem esses conflitos com base nas respostas do usuário.
 7. **Gate de idade:** modal "18 anos ou mais?" na entrada do site, além do aviso
    fixo no rodapé e no checkout. Guardado em `localStorage` para não repetir.
 8. **Horário:** loja sempre aberta — sem lógica de "aberto agora" condicional.
-9. **Chave PIX:** `contato@vinhoharmonia.com.br` (confirmado pelo usuário).
+9. **Chave PIX:** `contato@vinhoeharmonia.com.br` (confirmado pelo usuário).
 10. **Credenciais Mercado Pago / Melhor Envio / endereço da loja:** ainda não
     disponíveis. O sistema precisa funcionar sem elas (ver "Modo sem chaves"
     abaixo) e usar placeholders documentados em `.env.example`.
@@ -173,7 +173,7 @@ MP_ACCESS_TOKEN=           # token do Mercado Pago (Checkout Pro) — pegar depo
 MELHOR_ENVIO_TOKEN=        # token da API do Melhor Envio — pegar depois
 MELHOR_ENVIO_CEP_ORIGEM=   # CEP de origem da loja — pegar depois
 ADMIN_PASSWORD=            # senha do painel /admin
-PIX_KEY=contato@vinhoharmonia.com.br
+PIX_KEY=contato@vinhoeharmonia.com.br
 ```
 
 ## Deploy

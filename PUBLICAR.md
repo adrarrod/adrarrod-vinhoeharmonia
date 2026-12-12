@@ -18,7 +18,7 @@ Em Project Settings → Environment Variables, adicione (veja `.env.example`):
 
 - `ADMIN_PASSWORD` — senha do painel `/admin`.
 - `ADMIN_SESSION_SECRET` — qualquer texto longo e aleatório.
-- `PIX_KEY` — já vem como `contato@vinhoharmonia.com.br`, troque se mudar.
+- `PIX_KEY` — já vem como `contato@vinhoeharmonia.com.br`, troque se mudar.
 - `MP_ACCESS_TOKEN` — token do Mercado Pago (Checkout Pro). Sem ele, o
   pagamento por cartão fica "em configuração" e só PIX funciona — o site
   continua operando normalmente.
@@ -98,8 +98,9 @@ público** (e para o Google) até serem trocados. Abra o arquivo e ajuste:
 - **Frete no valor fixo?** Se o frete mostrar sempre R$ 15, os registros da
   função `/api/freight-quote` na Vercel dizem o motivo (linhas que começam com
   `[frete]`).
-- **Chave PIX.** Confira se `contato@vinhoharmonia.com.br` em `js/store.js` é mesmo
-  a chave que deve receber os pagamentos (veja a seção "Chave PIX" abaixo).
+- **Chave PIX.** A chave é `contato@vinhoeharmonia.com.br` (com o "e"). Se a chave
+  cadastrada no banco mudar, troque em `js/store.js` e em `index.html` (veja a
+  seção "Chave PIX" abaixo).
 
 > ⚠️ **Depois de editar qualquer arquivo do app shell, incremente a versão do cache
 > em `sw.js`.** O service worker serve esses arquivos do cache primeiro, sem
@@ -497,7 +498,7 @@ Editados em `COUPONS` dentro de `js/pricing.js` (hoje só `PRIMEIRA10` = 10%).
 ## Chave PIX
 
 Como o site é um arquivo estático, a chave PIX fica escrita diretamente em
-`js/store.js` (procure por `contato@vinhoharmonia.com.br`) em vez de vir de
+`js/store.js` (procure por `contato@vinhoeharmonia.com.br`) em vez de vir de
 uma variável de ambiente — troque direto lá se um dia mudar.
 
 ## Fundo das fotos dos vinhos
