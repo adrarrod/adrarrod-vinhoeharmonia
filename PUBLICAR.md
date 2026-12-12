@@ -100,6 +100,10 @@ público** (e para o Google) até serem trocados. Abra o arquivo e ajuste:
   que seja uma só. Acima de 6 garrafas são várias caixas, cotadas separadamente e
   somadas, sempre pela mesma transportadora. O valor fixo (quando o Melhor Envio
   falha) não muda com a quantidade.
+- **Quem decide o frete cobrado é o servidor:** ao gravar o pedido ele cota de
+  novo com o CEP e a quantidade de garrafas. Se der mais do que o cliente viu, o
+  pedido volta com o valor novo para ele confirmar; se der menos, cobra o menor.
+  Por isso a função de pedidos também usa as variáveis `MELHOR_ENVIO_*`.
 - **Frete no valor fixo?** Se o frete mostrar sempre R$ 15, os registros da
   função `/api/freight-quote` na Vercel dizem o motivo (linhas que começam com
   `[frete]`).

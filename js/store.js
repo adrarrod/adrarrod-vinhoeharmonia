@@ -1145,7 +1145,8 @@
     fetch('/api/freight-quote', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cep: cepInput.value, subtotal: subtotal(), bottles: cartCount() })
+      // o mesmo valor que o servidor usa para o frete grátis (já com desconto)
+      body: JSON.stringify({ cep: cepInput.value, subtotal: payableSubtotal(), bottles: cartCount() })
     })
       .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error('http ' + res.status)); })
       .then(function (quote) {
@@ -1163,6 +1164,18 @@
         hint.textContent = 'Não foi possível cotar agora. Frete estimado: ' + (fallback.free ? 'Grátis!' : money(fallback.cost));
         renderCheckoutSummary();
       });
+  }
+
+  // O servidor calculou um frete maior do que o que estava na tela: mostra o novo
+  // valor e deixa o cliente conferir antes de enviar de novo.
+  function handleFreightChanged(cost) {
+    freightRequest++; // uma cotação ainda em andamento não pode desfazer isto
+    state.freight = { cost: cost, free: cost === 0, quoted: true };
+    var hint = $('#freight-hint');
+    hint.className = 'field-hint';
+    hint.textContent = 'Frete: ' + money(cost);
+    renderCheckoutSummary();
+    showFormErrors([], 'O frete para o seu CEP é ' + money(cost) + '. Atualizamos o total: confira e envie de novo.');
   }
 
   function applyCouponFromInput() {
@@ -1311,6 +1324,8 @@
         if (!result.ok) {
           if (result.status === 400 && Array.isArray(result.data.errors)) {
             showFormErrors(result.data.errors);
+          } else if (result.status === 409 && result.data.error === 'freight_changed') {
+            handleFreightChanged(result.data.freight);
           } else if (result.status === 409 && result.data.error === 'out_of_stock') {
             handleOutOfStock(result.data.items || []);
           } else {

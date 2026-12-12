@@ -47,3 +47,20 @@ test('the server passes the number of bottles on to Melhor Envio', async () => {
   assert.equal(res.statusCode, 200);
   assert.deepEqual(weights, [3]);
 });
+
+// Executa a função de verdade do store.js com uma "tela" de mentira.
+test('when the server says the freight changed, the store shows the new value and asks to confirm', () => {
+  const hint = { className: 'x', textContent: '' };
+  const state = { freight: { cost: 15, free: false, quoted: false } };
+  const shown = { summary: 0, message: '' };
+  const run = new Function('cost', 'state', '$', 'money', 'renderCheckoutSummary', 'showFormErrors', 'freightRequest',
+    body('handleFreightChanged') + '\nreturn freightRequest;');
+  const request = run(31.24, state, () => hint, (n) => 'R$ ' + n.toFixed(2).replace('.', ','),
+    () => { shown.summary += 1; }, (fields, message) => { shown.message = message; }, 4);
+  assert.deepEqual(state.freight, { cost: 31.24, free: false, quoted: true });
+  assert.equal(hint.textContent, 'Frete: R$ 31,24');
+  assert.equal(shown.summary, 1, 'total redrawn');
+  assert.match(shown.message, /R\$ 31,24/);
+  assert.match(shown.message, /envie de novo/);
+  assert.equal(request, 5, 'a quote still on its way must not undo this');
+});
