@@ -824,7 +824,7 @@ body:has(.cart-fab) .site-footer { padding-bottom: calc(96px + env(safe-area-ins
 }
 .food-pairing-label { font-size: .64rem; color: var(--silver); text-align: center; line-height: 1.15; }
 
-/* harmoniza bem com */
+/* sugestões de outros vinhos (janela do vinho e carrinho) */
 .pairings { margin-top: 20px; border-top: 1px solid rgba(184, 184, 192, .15); padding-top: 14px; }
 .pairings h3 { font-family: var(--font-body); font-size: .78rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--gold); margin-bottom: 10px; }
 .pairing-list { display: grid; gap: 10px; }
