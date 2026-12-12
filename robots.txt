@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /area-assinante.html
+Disallow: /questionario.html
+Disallow: /api/
+
+Sitemap: https://www.vinhoeharmonia.com.br/sitemap.xml

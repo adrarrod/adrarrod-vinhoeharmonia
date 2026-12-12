@@ -41,7 +41,7 @@ Em Project Settings → Environment Variables, adicione (veja `.env.example`):
   "pago"/"pagamento_recusado"). Para configurar:
   1. No painel do Mercado Pago, vá em **Suas integrações** → sua aplicação →
      **Webhooks** → **Configurar notificação**.
-  2. Em **URL de produção**, informe `https://vinho-harmonia.vercel.app/api/mp-webhook`
+  2. Em **URL de produção**, informe `https://www.vinhoeharmonia.com.br/api/mp-webhook`
      (troque pelo seu domínio se for diferente).
   3. Marque o evento **Pagamentos**.
   4. Salve e copie a **chave secreta** exibida — esse é o valor de `MP_WEBHOOK_SECRET`.
@@ -51,7 +51,7 @@ Em Project Settings → Environment Variables, adicione (veja `.env.example`):
   R$150, R$15 fixo abaixo). Para configurar:
   1. Crie um app em **melhorenvio.com.br** → **Gerenciar** → **Meus Apps** →
      **Adicionar aplicação**. Anote o **Client ID** e o **Client Secret**.
-  2. Em **Redirecionar para**, cadastre `https://vinho-harmonia.vercel.app/api/melhor-envio-callback`
+  2. Em **Redirecionar para**, cadastre `https://www.vinhoeharmonia.com.br/api/melhor-envio-callback`
      (troque pelo seu domínio se for diferente) — esse mesmo valor vai em
      `MELHOR_ENVIO_REDIRECT_URI`.
   3. Defina `MELHOR_ENVIO_CEP_ORIGEM` com o CEP de onde os pacotes saem.
@@ -66,7 +66,7 @@ Em Project Settings → Environment Variables, adicione (veja `.env.example`):
      usando o token de renovação (válido por 45 dias) — nenhuma ação manual é
      necessária depois da primeira conexão, a menos que o token de renovação
      também expire (aí basta clicar em "Conectar Melhor Envio" de novo).
-- `SITE_URL` — a URL final do site na Vercel (ex.: `https://vinho-harmonia.vercel.app`).
+- `SITE_URL` — a URL final do site na Vercel (ex.: `https://www.vinhoeharmonia.com.br`).
 
 Depois de configurar, clique em "Redeploy".
 
@@ -85,12 +85,19 @@ público** (e para o Google) até serem trocados. Abra o arquivo e ajuste:
 - **Telefone e endereço no rodapé.** O mesmo endereço e telefone de exemplo também
   aparecem no rodapé visível da página — procure por `Rua Exemplo, 000` e
   `(00) 00000-0000`.
-- **Domínio.** `https://vinho-harmonia.vercel.app` está escrito direto no HTML em
+- **Domínio.** `https://www.vinhoeharmonia.com.br` está escrito direto no HTML em
   cinco lugares: `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image` e,
   no JSON-LD, os campos `url` e `image`. Se o site for para outro domínio, troque
-  todos (uma busca-e-substitui por `vinho-harmonia.vercel.app` resolve). URLs
-  canônicas erradas atrapalham a indexação e quebram a prévia dos links no
-  WhatsApp e nas redes sociais.
+  todos (uma busca-e-substitui por `www.vinhoeharmonia.com.br` resolve), e
+  também em `robots.txt` e `sitemap.xml`. URLs canônicas erradas atrapalham a
+  indexação e quebram a prévia dos links no WhatsApp e nas redes sociais.
+- **Domínio nos painéis (fora do código).** `SITE_URL` e
+  `MELHOR_ENVIO_REDIRECT_URI` (variáveis na Vercel) precisam usar o mesmo domínio
+  que está cadastrado no painel do Mercado Pago (webhook) e no do Melhor Envio
+  (redirecionamento). Troque primeiro no painel e só depois na variável.
+- **Frete no valor fixo?** Se o frete mostrar sempre R$ 15, os registros da
+  função `/api/freight-quote` na Vercel dizem o motivo (linhas que começam com
+  `[frete]`).
 - **Chave PIX.** Confira se `contato@vinhoharmonia.com.br` em `js/store.js` é mesmo
   a chave que deve receber os pagamentos (veja a seção "Chave PIX" abaixo).
 
@@ -422,7 +429,7 @@ falha até você tirá-lo também de `wines`.
 ## Curadoria de Natal
 
 Página dentro da própria loja, em **`index.html#natal`**
-(no ar: `https://vinho-harmonia.vercel.app/#natal`). Seis pratos (Peru de Natal,
+(no ar: `https://www.vinhoeharmonia.com.br/#natal`). Seis pratos (Peru de Natal,
 Churrasco, Bacalhau, Lombo, Salmão e, por último, Bolo de Chocolate), cada um com uma animação à esquerda e os
 vinhos à direita (no celular, a animação em cima), com o mesmo carrinho, estoque,
 popup e finalização da vitrine.
