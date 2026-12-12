@@ -21,6 +21,11 @@
   --muted: #c3b3ad;
   --ok: #4ea36b;
   --err: #e2657a;
+  /* Fundo das fotos dos vinhos: uma areia em vez do branco puro, que ofuscava o
+     tema escuro. A foto se mistura com ele (mix-blend-mode: multiply), então o
+     branco da foto vira esta cor. Mais claro = some a diferença; mais escuro =
+     as garrafas escuras perdem contraste. Escolhida em comparação com outros tons. */
+  --photo-bg: #e0cdb8;
 
   --radius: 14px;
   --radius-lg: 20px;
@@ -598,13 +603,13 @@ main { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 
 .card-photo {
   position: relative;
-  background: #14090d;
+  background: var(--photo-bg);
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
 }
-.card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.card-photo img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
 
 .card-view {
   position: absolute;
@@ -758,8 +763,8 @@ body:has(.cart-fab) .site-footer { padding-bottom: calc(96px + env(safe-area-ins
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
-.modal-head { position: relative; }
-.modal-head img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.modal-head { position: relative; background: var(--photo-bg); }
+.modal-head img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; mix-blend-mode: multiply; }
 .modal-close {
   position: absolute; top: 10px; right: 10px;
   background: rgba(10, 5, 7, .7);

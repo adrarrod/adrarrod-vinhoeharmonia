@@ -492,3 +492,13 @@ Editados em `COUPONS` dentro de `js/pricing.js` (hoje só `PRIMEIRA10` = 10%).
 Como o site é um arquivo estático, a chave PIX fica escrita diretamente em
 `js/store.js` (procure por `contato@vinhoharmonia.com.br`) em vez de vir de
 uma variável de ambiente — troque direto lá se um dia mudar.
+
+## Fundo das fotos dos vinhos
+
+As fotos dos vinhos têm fundo branco. Para não ofuscar o tema escuro, a foto se
+mistura com uma cor de fundo (`--photo-bg` no começo de `css/styles.css`,
+hoje a **areia `#e0cdb8`**), e o branco da foto aparece nessa cor. Vale para os
+cartões, a janela do vinho e a área do assinante. As miniaturas do carrinho e
+das sugestões continuam brancas. Para mudar o tom, troque só esse código e
+aumente o `CACHE_NAME` em `sw.js`; o teste `test/cores.test.js` guarda a cor
+escolhida e vai pedir que você atualize o código dele também.
