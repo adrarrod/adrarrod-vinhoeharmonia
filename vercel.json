@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "vinho-harmonia.vercel.app" }],
+      "destination": "https://www.vinhoeharmonia.com.br/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!sw\\.js$|api/).*)",
+      "has": [{ "type": "host", "value": "vinho-harmonia.vercel.app" }],
+      "destination": "https://www.vinhoeharmonia.com.br/:path",
+      "permanent": true
+    }
+  ]
+}
