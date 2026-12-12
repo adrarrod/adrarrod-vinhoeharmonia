@@ -52,3 +52,19 @@ test('sitemap.xml lists only public pages that exist, on the store domain', () =
     assert.ok(fs.existsSync(path.join(ROOT, file)), file);
   }
 });
+
+// O domínio sem o "e" (vinhoharmonia.com.br) não existe: mensagem enviada para
+// ele não chega a ninguém. Os Termos e a Política já usam o endereço com "e".
+test('the contact e-mail shown on the pages is on the domain that exists', () => {
+  for (const page of PAGES) {
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(read(page));
+    if (!footer) continue;
+    assert.doesNotMatch(footer[0], /@vinhoharmonia\.com\.br/, page);
+  }
+  assert.doesNotMatch(read('clube.html'), /@vinhoharmonia\.com\.br/);
+  assert.match(read('index.html'), /<br>contato@vinhoeharmonia\.com\.br<\/p>/);
+});
+
+test('the PIX key is left exactly as it was: only the owner can say which key the bank has', () => {
+  assert.match(read('js/store.js'), /var PIX_KEY = 'contato@vinhoharmonia\.com\.br';/);
+});
