@@ -95,6 +95,11 @@ público** (e para o Google) até serem trocados. Abra o arquivo e ajuste:
   `MELHOR_ENVIO_REDIRECT_URI` (variáveis na Vercel) precisam usar o mesmo domínio
   que está cadastrado no painel do Mercado Pago (webhook) e no do Melhor Envio
   (redirecionamento). Troque primeiro no painel e só depois na variável.
+- **Pacote da cotação:** cada garrafa conta 1 kg e vai na caixa padrão de 6
+  (medidas **provisórias** 27 x 18 x 33 cm, em `BOX` no `lib/freight.js`), mesmo
+  que seja uma só. Acima de 6 garrafas são várias caixas, cotadas separadamente e
+  somadas, sempre pela mesma transportadora. O valor fixo (quando o Melhor Envio
+  falha) não muda com a quantidade.
 - **Frete no valor fixo?** Se o frete mostrar sempre R$ 15, os registros da
   função `/api/freight-quote` na Vercel dizem o motivo (linhas que começam com
   `[frete]`).

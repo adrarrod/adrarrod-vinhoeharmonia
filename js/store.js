@@ -226,6 +226,10 @@
     renderFab();
     renderCart();
     renderCheckoutSummary();
+    // O frete depende da quantidade de garrafas: com a finalização aberta, cota
+    // de novo na hora.
+    var sheet = $('#checkout-sheet');
+    if (sheet && !sheet.hidden && state.cart.length) quoteFreight();
   }
 
   // -------------------------------------------------------------- age gate --
@@ -1093,6 +1097,8 @@
     prefillFromLastOrder();
     renderCheckoutSummary();
     openOverlay($('#checkout-sheet'));
+    // CEP que veio preenchido do último pedido também precisa ser cotado.
+    if (!state.freight.quoted) quoteFreight();
   }
 
   function maskCPF(value) {
@@ -1116,7 +1122,12 @@
     return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
   }
 
+  // Número do último pedido de cotação: resposta atrasada de um carrinho antigo
+  // não pode sobrescrever a do carrinho atual.
+  var freightRequest = 0;
+
   function quoteFreight() {
+    var request = ++freightRequest;
     var cepInput = $('#f-cep');
     var hint = $('#freight-hint');
     var cep = cepInput.value.replace(/\D/g, '');
@@ -1134,16 +1145,18 @@
     fetch('/api/freight-quote', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cep: cepInput.value, subtotal: subtotal() })
+      body: JSON.stringify({ cep: cepInput.value, subtotal: subtotal(), bottles: cartCount() })
     })
       .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error('http ' + res.status)); })
       .then(function (quote) {
+        if (request !== freightRequest) return;
         state.freight = { cost: quote.cost, free: !!quote.free, quoted: true };
         hint.className = 'field-hint ' + (quote.free ? 'ok' : '');
         hint.textContent = quote.free ? 'Frete: Grátis!' : 'Frete: ' + money(quote.cost);
         renderCheckoutSummary();
       })
       .catch(function () {
+        if (request !== freightRequest) return;
         var fallback = Pricing.fallbackFreight(payableSubtotal());
         state.freight = { cost: fallback.cost, free: fallback.free, quoted: true };
         hint.className = 'field-hint';
