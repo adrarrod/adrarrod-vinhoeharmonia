@@ -13,7 +13,7 @@
   // Versão dos textos legais aceitos no cadastro: Termos de Uso e Condições de
   // Compra e Assinatura + Política de Privacidade, a data da "Última atualização"
   // que aparece nas duas páginas. Trocar quando os textos mudarem.
-  const LEGAL_VERSION = '2026-10-24';
+  const LEGAL_VERSION = '2026-12-13';
   const OUT_OF_AREA_MESSAGE = 'Que bom ter seu interesse! Neste momento, o Clube V&H Personnalité atende somente endereços no estado de São Paulo. Esperamos chegar à sua região em breve.';
 
   // ---------------------------------------------------------------- status --

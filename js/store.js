@@ -180,6 +180,15 @@
     return 'Só temos ' + available + (available === 1 ? ' unidade' : ' unidades') + ' de ' + name;
   }
 
+  // Etapas da compra no Google Analytics (só mede quem aceitou; ver analytics.js).
+  function track(name, params) {
+    if (window.Analytics) window.Analytics.track(name, params);
+  }
+
+  function trackItems(lines) {
+    return window.Analytics ? window.Analytics.itemsOf(lines) : [];
+  }
+
   function addToCart(slug, qty, note) {
     var wine = Catalog.findBySlug(slug);
     if (!wine) return;
@@ -194,6 +203,7 @@
     } else {
       state.cart.push({ slug: wine.slug, name: wine.name, price: wine.price, qty: amount, note: note || '' });
     }
+    track('add_to_cart', { currency: 'BRL', value: wine.price * amount, items: trackItems([{ slug: wine.slug, name: wine.name, price: wine.price, qty: amount }]) });
     afterCartChange();
     toast(amount < requested ? stockMessage(wine.name, maxQty(slug)) : wine.name + ' adicionado');
   }
@@ -749,6 +759,7 @@
     $('#pm-pairings').hidden = pairings.length === 0;
     $('#pm-pairing-list').innerHTML = pairings.map(pairingTemplate).join('');
 
+    track('view_item', { currency: 'BRL', value: wine.price, items: trackItems([{ slug: wine.slug, name: wine.name, price: wine.price, qty: 1 }]) });
     openOverlay($('#product-modal'));
   }
 
@@ -1072,6 +1083,7 @@
     prefillFromLastOrder();
     renderCheckoutSummary();
     openOverlay($('#checkout-sheet'));
+    track('begin_checkout', { currency: 'BRL', value: subtotal(), items: trackItems(state.cart) });
     // CEP que veio preenchido do último pedido também precisa ser cotado.
     if (!state.freight.quoted) quoteFreight();
   }
@@ -1329,6 +1341,8 @@
     });
 
     var snapshot = { payload: payload, order: order, items: state.cart.slice() };
+    // "Pedido registrado": o pagamento (PIX ou cartão) ainda pode não ter sido feito.
+    track('purchase', { currency: 'BRL', transaction_id: String(order.id), value: order.total, shipping: order.freight, items: trackItems(state.cart) });
 
     if (payload.paymentMethod !== 'card') {
       completeOrderUI(snapshot, null);

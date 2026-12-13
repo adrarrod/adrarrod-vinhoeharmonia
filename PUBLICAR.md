@@ -245,7 +245,7 @@ incluso), perguntas frequentes e o formulário de contratação em 5 etapas.
   Assinatura) e `/privacidade.html` (Política de Privacidade) foram gerados dos
   documentos da loja, datados de 24/10/2026, e estão ligados no rodapé das páginas
   públicas. A versão é única para os dois: `LEGAL_VERSION` em `js/clube.js`
-  (hoje `2026-10-24`) é gravada em cada aceite do cadastro. **Ao mudar qualquer um
+  (hoje `2026-12-13`) é gravada em cada aceite do cadastro. **Ao mudar qualquer um
   dos textos, atualize a data "Última atualização" nas páginas e troque o
   `LEGAL_VERSION`.** A janela de entrega do clube (do dia 15 ao último dia de cada
   mês) vale nos Termos, na página do clube e no resumo da contratação.
@@ -435,6 +435,21 @@ Para criar um banner novo:
 NÃO aparece. Para estender, mude essa data; para deixá-lo no ar sem prazo, apague
 a linha `until`. Se um vinho de uma coleção for tirado do catálogo, o `npm test`
 falha até você tirá-lo também de `wines`.
+
+## Google Analytics e aviso de cookies
+
+`js/analytics.js` (ID `G-WMMJF4HPWJ`) só carrega o Analytics depois que o cliente
+clica em **Aceitar**, e só no domínio `vinhoeharmonia.com.br` (testes no
+computador não entram). Sem publicidade e sem dado pessoal. O link
+**Preferências de cookies**, no rodapé, permite mudar a escolha.
+
+- **Etapas registradas:** ver vinho (`view_item`), adicionar ao carrinho
+  (`add_to_cart`), abrir a finalização (`begin_checkout`) e enviar o pedido
+  (`purchase`). Atenção: `purchase` é **pedido registrado**, não pagamento
+  confirmado.
+- **Onde ver:** em analytics.google.com, relatório **Tempo real** (para testar) e
+  **Monetização** (etapas da compra).
+- Área do assinante, questionário e painel não são medidos.
 
 ## Curadoria de Natal
 
