@@ -136,13 +136,13 @@ test('the promotional collection opens only while the promotion is on', () => {
 
 test('on the real site: only the Christmas banner with the promotion off', () => {
   const day = new Date(2026, 11, 1);
-  assert.deepEqual(Colecoes.activeCollections(day).map((c) => c.slug), ['natal']);
-  assert.deepEqual(Colecoes.activeCollections(day, undefined, { promo: false }).map((c) => c.slug), ['natal']);
+  assert.deepEqual(Colecoes.activeCollections(day).map((c) => c.slug), ['ano-novo']);
+  assert.deepEqual(Colecoes.activeCollections(day, undefined, { promo: false }).map((c) => c.slug), ['ano-novo']);
   assert.equal(Colecoes.findActive('black-friday', day, undefined, { promo: false }), undefined);
 });
 
 test('on the real site: if the promotion switch is turned on again, the offers appear below the Christmas banner', () => {
   const day = new Date(2026, 11, 1);
-  assert.deepEqual(Colecoes.activeCollections(day, undefined, { promo: true }).map((c) => c.slug), ['natal', 'black-friday']);
+  assert.deepEqual(Colecoes.activeCollections(day, undefined, { promo: true }).map((c) => c.slug), ['ano-novo', 'black-friday']);
   assert.equal(Colecoes.findActive('black-friday', day, undefined, { promo: true }).slug, 'black-friday');
 });

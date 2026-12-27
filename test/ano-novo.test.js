@@ -1,4 +1,5 @@
-// test/natal.test.js — curadoria de Natal (index.html#natal)
+// test/ano-novo.test.js — curadoria de Ano Novo (index.html#ano-novo)
+// As animações continuam na pasta natal-video/, herdada da curadoria de Natal.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,12 +10,12 @@ const Colecoes = require('../js/colecoes.js');
 
 const ROOT = path.join(__dirname, '..');
 const VIDEO_DIR = path.join(ROOT, 'natal-video');
-const natal = () => Colecoes.COLLECTIONS.find((c) => c.slug === 'natal');
-const DAY = new Date(2026, 11, 1);
+const anoNovo = () => Colecoes.COLLECTIONS.find((c) => c.slug === 'ano-novo');
+const DAY = new Date(2026, 11, 27);
 
 // A lista que o dono da loja passou, prato a prato.
-const MENU_DE_NATAL = [
-  ['Peru de Natal', 'peru', ['charming-rabbit-chardonnay', 'deinhard-green-label-riesling']],
+const MENU_DE_ANO_NOVO = [
+  ['Peru Assado', 'peru', ['charming-rabbit-chardonnay', 'deinhard-green-label-riesling']],
   ['Churrasco', 'picanha', ['mr-rabbit-tinto-pays-d-oc-igp-syrah', 'sutter-home']],
   ['Bacalhau', 'bacalhau', ['herdade-do-gamito-tinto-alicante-bouschet', 'pescada-blend-verde']],
   ['Lombo', 'assado', ['montana-de-chile-classic-chardonnay', 'miolo-wild-ganmay']],
@@ -22,26 +23,26 @@ const MENU_DE_NATAL = [
   ['Bolo de Chocolate', 'bolo', ['martha-s-moscatel-do-douro', 'martha-s-porto-tawny']]
 ];
 
-test('the Christmas page has the six dishes in order, with the dessert last', () => {
-  const c = natal();
-  assert.ok(c, 'christmas collection missing');
-  assert.equal(c.title, 'Curadoria de Natal');
-  assert.deepEqual(c.dishes.map((d) => [d.title, d.id, d.wines]), MENU_DE_NATAL);
-  for (const [, , wines] of MENU_DE_NATAL) for (const slug of wines) assert.ok(Catalog.findBySlug(slug), slug);
+test('the New Year page has the six dishes in order, with the dessert last', () => {
+  const c = anoNovo();
+  assert.ok(c, 'new year collection missing');
+  assert.equal(c.title, 'Curadoria de Ano Novo');
+  assert.deepEqual(c.dishes.map((d) => [d.title, d.id, d.wines]), MENU_DE_ANO_NOVO);
+  for (const [, , wines] of MENU_DE_ANO_NOVO) for (const slug of wines) assert.ok(Catalog.findBySlug(slug), slug);
 });
 
 test('its wine list is the dishes\' wines, so cart, stock and counters work like any collection', () => {
-  assert.deepEqual(natal().wines, MENU_DE_NATAL.flatMap((d) => d[2]));
+  assert.deepEqual(anoNovo().wines, MENU_DE_ANO_NOVO.flatMap((d) => d[2]));
 });
 
-test('the home shows the Christmas banner with a button to the curation', () => {
-  const c = natal();
+test('the home shows the New Year banner with a button to the curation', () => {
+  const c = anoNovo();
   assert.equal(c.hidden, undefined, 'open to the public');
   assert.equal(c.teaser, undefined, 'the banner is a link');
   assert.equal(c.ctaText, 'Ver a curadoria');
   assert.equal(c.until, undefined, 'stays up until we are asked to take it down');
-  assert.deepEqual(Colecoes.activeCollections(DAY).map((x) => x.slug), ['natal']);
-  assert.equal(Colecoes.findActive('natal', DAY).slug, 'natal');
+  assert.deepEqual(Colecoes.activeCollections(DAY).map((x) => x.slug), ['ano-novo']);
+  assert.equal(Colecoes.findActive('ano-novo', DAY).slug, 'ano-novo');
 });
 
 test('a hidden collection never shows a banner, whatever the list', () => {
@@ -51,19 +52,19 @@ test('a hidden collection never shows a banner, whatever the list', () => {
 });
 
 test('a sold-out wine leaves its dish, and a dish with no wine left is not shown', () => {
-  const all = Colecoes.availableDishes(natal(), () => false);
+  const all = Colecoes.availableDishes(anoNovo(), () => false);
   assert.equal(all.length, 6);
 
   const gone = new Set(['deinhard-green-label-riesling', 'mr-rabbit-tinto-pays-d-oc-igp-syrah', 'sutter-home']);
-  const left = Colecoes.availableDishes(natal(), (slug) => gone.has(slug));
+  const left = Colecoes.availableDishes(anoNovo(), (slug) => gone.has(slug));
   assert.deepEqual(left.map((d) => d.id), ['peru', 'bacalhau', 'assado', 'salmao', 'bolo']);
   assert.deepEqual(left[0].wines, ['charming-rabbit-chardonnay']);
-  assert.equal(left[0].title, 'Peru de Natal');
+  assert.equal(left[0].title, 'Peru Assado');
 });
 
 test('checking what is available does not change the saved list', () => {
-  Colecoes.availableDishes(natal(), () => true);
-  assert.deepEqual(natal().dishes.map((d) => d.wines), MENU_DE_NATAL.map((d) => d[2]));
+  Colecoes.availableDishes(anoNovo(), () => true);
+  assert.deepEqual(anoNovo().dishes.map((d) => d.wines), MENU_DE_ANO_NOVO.map((d) => d[2]));
 });
 
 test('on a wide screen the animation is on the left and the wines on the right', () => {
@@ -78,7 +79,7 @@ test('on a wide screen the animation is on the left and the wines on the right',
 
 test('each dish has its video, a cover picture and a text for who cannot see it', () => {
   const expected = [];
-  for (const d of natal().dishes) {
+  for (const d of anoNovo().dishes) {
     assert.equal(d.video, `natal-video/${d.id}.mp4`);
     assert.equal(d.poster, `natal-video/${d.id}.jpg`);
     assert.ok(d.alt && d.alt.length > 10, d.id);
@@ -100,7 +101,7 @@ function topBoxes(buf) {
 }
 
 test('the videos are light, silent and ready to start before downloading entirely', () => {
-  for (const d of natal().dishes) {
+  for (const d of anoNovo().dishes) {
     const buf = fs.readFileSync(path.join(ROOT, d.video));
     assert.ok(buf.length < 1.2 * 1024 * 1024, `${d.id} weighs ${buf.length} bytes`);
     assert.ok(!buf.includes(Buffer.from('soun', 'latin1')), `${d.id} still has an audio track`);
@@ -163,13 +164,18 @@ test('the banner with a button shows the whole picture: nothing is cut at the to
   }
 });
 
-test('the Christmas banner uses the sleigh picture, with its own text for who cannot see it', () => {
-  const c = natal();
-  assert.equal(c.bannerDesktop, 'colecoes-img/natal-renas-desktop.jpg');
-  assert.equal(c.bannerMobile, 'colecoes-img/natal-renas-mobile.jpg');
-  assert.match(c.bannerAlt, /Papai Noel/);
-  assert.match(c.bannerAlt, /trenó/);
-  assert.match(c.bannerAlt, /renas/);
-  const left = fs.readdirSync(path.join(ROOT, 'colecoes-img')).filter((f) => /^natal-(desktop|mobile)\.jpg$/.test(f));
-  assert.deepEqual(left, [], 'old Christmas banner pictures were removed');
+test('the New Year banner uses the 2027 picture, with its own text for who cannot see it', () => {
+  const c = anoNovo();
+  assert.equal(c.bannerDesktop, 'colecoes-img/ano-novo-desktop.jpg');
+  assert.equal(c.bannerMobile, 'colecoes-img/ano-novo-mobile.jpg');
+  assert.match(c.bannerAlt, /Ano Novo/);
+  assert.match(c.bannerAlt, /2027/);
+  assert.match(c.bannerAlt, /fogos/);
+});
+
+test('nothing the customer reads still talks about Christmas', () => {
+  const c = anoNovo();
+  const texts = [c.slug, c.title, c.intro, c.ctaText, c.bannerAlt].concat(c.dishes.flatMap((d) => [d.title, d.alt]));
+  assert.doesNotMatch(texts.join(' | '), /natal|noel|renas|trenó/i);
+  assert.equal(Colecoes.findActive('natal', DAY), undefined, 'the old address just opens the store');
 });

@@ -18,7 +18,7 @@
 // index.html#slug. Serve para conferir a página no ar antes de anunciar.
 //
 // `dishes`: a página é montada por pratos, cada um com uma animação ao lado dos
-// vinhos que combinam com ele (ver a curadoria de Natal abaixo).
+// vinhos que combinam com ele (ver a curadoria de Ano Novo abaixo).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -32,12 +32,13 @@
     : (typeof self !== 'undefined' ? self : globalThis).Promocao;
   const pct = (rate) => Math.round(rate * 100) + '%';
 
-  // Curadoria de Natal: um prato por animação, com os vinhos que o acompanham.
+  // Curadoria de Ano Novo: um prato por animação, com os vinhos que o acompanham.
+  // A pasta natal-video/ e o nome NATAL_ vêm da curadoria de Natal, que usava os mesmos pratos.
   const dish = (id, title, alt, wines) => ({
     id, title, alt, wines, video: 'natal-video/' + id + '.mp4', poster: 'natal-video/' + id + '.jpg'
   });
   const NATAL_DISHES = [
-    dish('peru', 'Peru de Natal', 'Peru de Natal assado em uma mesa decorada, com taças de vinho',
+    dish('peru', 'Peru Assado', 'Peru assado em uma mesa de festa, com taças de vinho',
       ['charming-rabbit-chardonnay', 'deinhard-green-label-riesling']),
     dish('picanha', 'Churrasco', 'Churrasco: picanha assando no espeto',
       ['mr-rabbit-tinto-pays-d-oc-igp-syrah', 'sutter-home']),
@@ -53,13 +54,13 @@
 
   const COLLECTIONS = [
     {
-      slug: 'natal',
-      title: 'Curadoria de Natal',
-      intro: 'Os pratos da ceia e os vinhos que escolhemos para acompanhar cada um.',
+      slug: 'ano-novo',
+      title: 'Curadoria de Ano Novo',
+      intro: 'Os pratos da ceia de Réveillon e os vinhos que escolhemos para acompanhar cada um.',
       ctaText: 'Ver a curadoria',
-      bannerAlt: 'Banner da curadoria de Natal: o Papai Noel em seu trenó, puxado por renas, voa sobre uma floresta nevada diante de uma árvore de Natal de luzes; toque para ver os pratos e os vinhos',
-      bannerDesktop: 'colecoes-img/natal-renas-desktop.jpg',
-      bannerMobile: 'colecoes-img/natal-renas-mobile.jpg',
+      bannerAlt: 'Banner da curadoria de Ano Novo: fogos de artifício dourados e brancos sobre um céu azul-escuro e o ano 2027, com a frase Happy New Year; toque para ver os pratos e os vinhos',
+      bannerDesktop: 'colecoes-img/ano-novo-desktop.jpg',
+      bannerMobile: 'colecoes-img/ano-novo-mobile.jpg',
       dishes: NATAL_DISHES,
       wines: NATAL_DISHES.reduce((all, d) => all.concat(d.wines), [])
     },

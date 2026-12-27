@@ -402,16 +402,16 @@ dois tipos:
 
 - **Aviso** (`teaser: true`): o título aparece **em cima** da imagem e não há link
   nem página. Hoje não há nenhum aviso no ar: a home mostra o banner da
-  **Curadoria de Natal** (imagens em `colecoes-img/natal-*.jpg`), com o botão
+  **Curadoria de Ano Novo** (imagens em `colecoes-img/ano-novo-*.jpg`), com o botão
   "Ver a curadoria". Ele não tem prazo: fica no ar até ser tirado de
   `js/colecoes.js` (ou até ganhar um `until`).
-- **Coleção** (ex.: Halloween, Natal, Black Friday): o banner tem um botão; clicar
+- **Coleção** (ex.: Halloween, Ano Novo, Black Friday): o banner tem um botão; clicar
   abre `index.html#slug`, e a própria home passa a mostrar só os vinhos da
   coleção, com carrinho, estoque, popup e busca iguais aos da vitrine ("← Voltar
   à loja" ou o botão voltar do navegador retornam). O link `index.html#slug` pode
   ser compartilhado. A coleção **Black Friday** (botão "Ver as ofertas") só
   aparece com a promoção **ligada** no painel; nesse caso ela fica abaixo do
-  banner de Natal. O aviso "Estamos preparando a Black Friday" e a coleção do
+  banner de Ano Novo. O aviso "Estamos preparando a Black Friday" e a coleção do
   Halloween foram removidos (links antigos, como `index.html#halloween`, apenas
   abrem a loja).
 - **`showWhen`:** liga um banner ao interruptor da promoção: `'promo-on'` só
@@ -451,21 +451,22 @@ computador não entram). Sem publicidade e sem dado pessoal. O link
   **Monetização** (etapas da compra).
 - Área do assinante, questionário e painel não são medidos.
 
-## Curadoria de Natal
+## Curadoria de Ano Novo
 
-Página dentro da própria loja, em **`index.html#natal`**
-(no ar: `https://www.vinhoeharmonia.com.br/#natal`). Seis pratos (Peru de Natal,
+Página dentro da própria loja, em **`index.html#ano-novo`**
+(no ar: `https://www.vinhoeharmonia.com.br/#ano-novo`). Seis pratos (Peru Assado,
 Churrasco, Bacalhau, Lombo, Salmão e, por último, Bolo de Chocolate), cada um com uma animação à esquerda e os
 vinhos à direita (no celular, a animação em cima), com o mesmo carrinho, estoque,
-popup e finalização da vitrine.
+popup e finalização da vitrine. Reaproveita a curadoria de Natal (por isso as
+animações estão em `natal-video/`); o endereço antigo `#natal` apenas abre a loja.
 
-- **Como o cliente chega:** pelo banner de Natal na home, botão **"Ver a
+- **Como o cliente chega:** pelo banner de Ano Novo na home, botão **"Ver a
   curadoria"**.
-- **Para tirar do ar depois do Natal:** em `js/colecoes.js`, remova a coleção
-  `natal` (ou acrescente `until`), ajuste os testes e o `CACHE_NAME` em `sw.js`.
+- **Para tirar do ar depois das festas:** em `js/colecoes.js`, remova a coleção
+  `ano-novo` (ou acrescente `until`), ajuste os testes e o `CACHE_NAME` em `sw.js`.
   Para esconder só o banner e manter o endereço funcionando, use `hidden: true`.
 - **Trocar vinhos de um prato:** lista `NATAL_DISHES` em `js/colecoes.js` (e a
-  lista `MENU_DE_NATAL` em `test/natal.test.js`).
+  lista `MENU_DE_ANO_NOVO` em `test/ano-novo.test.js`).
 - **Estoque:** vinho esgotado some do prato; prato sem nenhum vinho some da
   página. Volta sozinho quando o estoque for reposto.
 - **Animações:** tocam sem som, em repetição, só quando aparecem na tela, com
