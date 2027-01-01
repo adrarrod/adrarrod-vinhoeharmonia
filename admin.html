@@ -21,7 +21,7 @@
         <div class="brand-mark" aria-hidden="true">V&amp;H</div>
         <div class="brand-text">
           <h1>Painel administrativo</h1>
-          <p class="brand-slogan">Pedidos — Vinho &amp; Harmonia</p>
+          <p class="brand-slogan">Vinho &amp; Harmonia</p>
         </div>
       </div>
     </div>
@@ -44,116 +44,268 @@
       </form>
     </section>
 
-    <!-- ============================================== frete — melhor envio -->
-    <section class="fieldset-block admin-shipping" id="admin-shipping" hidden>
-      <div class="block-title">Frete — Melhor Envio</div>
-      <p id="melhor-envio-status">Verificando conexão…</p>
-      <a class="btn btn-gold" id="melhor-envio-connect-link" href="/api/melhor-envio-connect" hidden>Conectar Melhor Envio</a>
-    </section>
+    <!-- ========================================================== abas ==== -->
+    <nav class="admin-tabs" id="admin-tabs" role="tablist" aria-label="Partes do painel" hidden>
+      <button class="admin-tab" type="button" role="tab" id="tab-pedidos" data-tab="pedidos" aria-controls="panel-pedidos">Pedidos</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-vinhos" data-tab="vinhos" aria-controls="panel-vinhos">Vinhos</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-clube" data-tab="clube" aria-controls="panel-clube">Clube <span class="subs-badge" id="subs-badge" hidden></span></button>
+      <button class="admin-tab" type="button" role="tab" id="tab-promocao" data-tab="promocao" aria-controls="panel-promocao">Promoção</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-config" data-tab="config" aria-controls="panel-config">Configurações</button>
+    </nav>
 
-    <!-- =========================================== promoção (Black Friday) -->
-    <section class="fieldset-block admin-promo" id="admin-promo" hidden>
-      <div class="block-title">Promoção Black Friday</div>
-      <p class="promo-state" id="promo-state">Verificando…</p>
-      <p class="orders-status" id="promo-status" hidden></p>
-      <button class="btn btn-gold" type="button" id="promo-toggle" disabled>—</button>
-      <p class="field-hint" style="margin-top:10px">Os 10 vinhos da promoção têm 30% de desconto no PIX e 25% no cartão. Ligar vale na hora para todos os clientes (preços na loja, banner e pedidos); desligar encerra o desconto também na hora. O cupom PRIMEIRA10 não acumula nesses vinhos.</p>
-    </section>
-
-    <!-- ============================================== assinaturas do clube -->
-    <section class="fieldset-block admin-subscriptions" id="admin-subscriptions" hidden>
-      <div class="block-title">Assinaturas do clube <span class="subs-badge" id="subs-badge" hidden></span></div>
-      <p class="orders-status" id="subs-status" hidden></p>
-      <div class="subs-filters" id="subs-filters"></div>
-      <div class="subs-list" id="subs-list"></div>
-    </section>
-
-    <!-- ========================================================== assinantes -->
-    <section class="fieldset-block admin-subscribers" id="admin-subscribers" hidden>
-      <div class="block-title" id="sub-form-title">Assinantes</div>
-
-      <form id="sub-form" novalidate>
-        <div class="sub-grid">
-          <div class="field sub-span-2">
-            <label for="sub-name">Nome *</label>
-            <input id="sub-name" name="name" type="text" maxlength="120" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="sub-phone">Telefone *</label>
-            <input id="sub-phone" name="phone" type="tel" inputmode="numeric" placeholder="(11) 98765-4321" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="sub-email">E-mail</label>
-            <input id="sub-email" name="email" type="email" maxlength="254" autocomplete="off">
-          </div>
-          <div class="field sub-span-2">
-            <label for="sub-street">Endereço</label>
-            <input id="sub-street" name="street" type="text" maxlength="120" autocomplete="off">
-          </div>
-          <div class="field sub-half">
-            <label for="sub-complement">Complemento</label>
-            <input id="sub-complement" name="complement" type="text" maxlength="120" autocomplete="off">
-          </div>
-          <div class="field sub-half">
-            <label for="sub-number">Número</label>
-            <input id="sub-number" name="number" type="text" maxlength="20" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="sub-neighborhood">Bairro</label>
-            <input id="sub-neighborhood" name="neighborhood" type="text" maxlength="120" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="sub-city">Cidade</label>
-            <input id="sub-city" name="city" type="text" maxlength="120" autocomplete="off">
-          </div>
-          <div class="field sub-half">
-            <label for="sub-state">Estado</label>
-            <input id="sub-state" name="state" type="text" maxlength="2" placeholder="SP" autocomplete="off">
-          </div>
-          <div class="field sub-half">
-            <label for="sub-cep">CEP</label>
-            <input id="sub-cep" name="cep" type="text" inputmode="numeric" maxlength="9" placeholder="01310-100" autocomplete="off">
-          </div>
+    <!-- ======================================================= pedidos ==== -->
+    <div class="admin-panel" id="panel-pedidos" role="tabpanel" aria-labelledby="tab-pedidos" data-panel="pedidos" hidden>
+      <section class="admin-orders">
+        <div class="admin-orders-head">
+          <h2>Pedidos</h2>
+          <button class="btn btn-gold" type="button" id="order-new">Novo pedido</button>
         </div>
 
-        <div class="form-errors" id="sub-errors" hidden></div>
-        <p class="orders-status" id="sub-status" hidden></p>
+        <p class="orders-status" id="orders-status" hidden></p>
 
-        <button class="btn btn-gold btn-block" type="submit" id="sub-submit" style="margin-top:12px">Cadastrar assinante</button>
-        <button class="btn btn-ghost btn-block" type="button" id="sub-cancel" style="margin-top:8px" hidden>Cancelar edição</button>
-      </form>
+        <form class="fieldset-block" id="order-form" novalidate hidden>
+          <div class="block-title">Venda direta</div>
 
-      <h3 class="sub-list-title">Cadastrados <span id="sub-count"></span></h3>
-      <p class="sub-export"><a class="btn btn-ghost" id="sub-export" href="/api/subscribers?export=csv">Exportar respostas do questionário (CSV)</a></p>
-      <input type="search" id="sub-filter" class="search-input stock-filter" placeholder="Filtrar por nome, telefone ou e-mail…" aria-label="Filtrar assinantes" autocomplete="off">
-      <div class="sub-list" id="sub-list"></div>
-    </section>
+          <div class="sub-grid">
+            <div class="field sub-span-2">
+              <label for="order-name">Nome do cliente *</label>
+              <input id="order-name" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field sub-span-2">
+              <label for="order-phone">Telefone (opcional)</label>
+              <input id="order-phone" type="tel" inputmode="numeric" maxlength="30" autocomplete="off">
+            </div>
+          </div>
 
-    <!-- ============================================================== estoque -->
-    <section class="fieldset-block admin-stock" id="admin-stock" hidden>
-      <div class="block-title">Estoque</div>
-      <p class="orders-status" id="stock-status" hidden></p>
-      <input type="search" id="stock-filter" class="search-input stock-filter" placeholder="Filtrar vinho pelo nome…" aria-label="Filtrar vinho pelo nome" autocomplete="off">
-      <div class="stock-list" id="stock-list"></div>
-    </section>
+          <div class="field admin-gap">
+            <label for="order-search">Vinho</label>
+            <input type="search" id="order-search" placeholder="Buscar pelo nome…" autocomplete="off">
+            <select id="order-wine" size="6" aria-label="Vinhos encontrados"></select>
+          </div>
+          <button class="btn btn-ghost" type="button" id="order-add">Adicionar ao pedido</button>
+          <div class="order-lines" id="order-lines"></div>
 
-    <!-- ==================================================== lista de pedidos -->
-    <section class="admin-orders" id="admin-orders" hidden>
-      <div class="admin-orders-head">
-        <h2>Pedidos</h2>
-      </div>
+          <fieldset class="admin-choices">
+            <legend>Como o cliente recebe</legend>
+            <label><input type="radio" name="order-delivery" value="pickup"> Cliente busca</label>
+            <label><input type="radio" name="order-delivery" value="hand"> Eu entrego</label>
+            <label><input type="radio" name="order-delivery" value="delivery"> Envio</label>
+          </fieldset>
 
-      <p class="orders-status" id="orders-status" hidden></p>
+          <div class="field admin-gap" id="order-address-field" hidden>
+            <label for="order-address">Endereço (opcional)</label>
+            <input id="order-address" type="text" maxlength="240" autocomplete="off">
+          </div>
 
-      <div id="orders-list"></div>
-    </section>
+          <label class="admin-check"><input type="checkbox" id="order-charge-freight"> Cobrar frete</label>
+          <div class="field admin-gap" id="order-freight-field" hidden>
+            <label for="order-freight">Valor do frete (R$)</label>
+            <input id="order-freight" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off">
+          </div>
+
+          <div class="sub-grid">
+            <div class="field">
+              <label for="order-payment">Pagamento</label>
+              <select id="order-payment">
+                <option value="pix">PIX</option>
+                <option value="card">Cartão</option>
+                <option value="cash">Dinheiro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="order-date">Data da venda</label>
+              <input id="order-date" type="date">
+            </div>
+          </div>
+
+          <div class="order-totals" aria-live="polite">
+            <div class="totals-line"><span>Vinhos</span><span id="order-subtotal">R$ 0,00</span></div>
+            <div class="totals-line"><span>Frete</span><span id="order-freight-total">R$ 0,00</span></div>
+            <div class="totals-line total"><span>Total</span><span id="order-total">R$ 0,00</span></div>
+          </div>
+
+          <div class="form-errors" id="order-errors" hidden></div>
+          <button class="btn btn-gold btn-block admin-gap" type="submit" id="order-submit">Salvar pedido</button>
+          <button class="btn btn-ghost btn-block admin-gap-sm" type="button" id="order-cancel-form">Cancelar</button>
+        </form>
+
+        <div id="orders-list"></div>
+      </section>
+    </div>
+
+    <!-- ======================================================== vinhos ==== -->
+    <div class="admin-panel" id="panel-vinhos" role="tabpanel" aria-labelledby="tab-vinhos" data-panel="vinhos" hidden>
+      <section class="fieldset-block admin-stock">
+        <div class="block-title">Vinhos e estoque</div>
+        <p class="orders-status" id="stock-status" hidden></p>
+
+        <div id="wine-list-view">
+          <div class="admin-toolbar">
+            <button class="btn btn-gold" type="button" id="wine-new">Novo vinho</button>
+            <button class="btn btn-ghost" type="button" id="wine-export">Baixar planilha</button>
+          </div>
+          <input type="search" id="stock-filter" class="search-input stock-filter" placeholder="Filtrar vinho pelo nome…" aria-label="Filtrar vinho pelo nome" autocomplete="off">
+          <div class="stock-list" id="stock-list"></div>
+        </div>
+
+        <form id="wine-form" novalidate hidden>
+          <h3 class="sub-list-title" id="wine-form-title">Novo vinho</h3>
+          <div class="sub-grid">
+            <div class="field sub-span-2">
+              <label for="wine-name">Nome *</label>
+              <input id="wine-name" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field sub-half">
+              <label for="wine-category">Tipo *</label>
+              <select id="wine-category"></select>
+            </div>
+            <div class="field sub-half">
+              <label for="wine-price">Preço (R$) *</label>
+              <input id="wine-price" type="text" inputmode="decimal" placeholder="57,90" autocomplete="off">
+            </div>
+            <div class="field sub-half">
+              <label for="wine-country">País *</label>
+              <input id="wine-country" type="text" maxlength="60" list="wine-countries" autocomplete="off">
+              <datalist id="wine-countries"></datalist>
+            </div>
+            <div class="field sub-half">
+              <label for="wine-grape">Uva *</label>
+              <input id="wine-grape" type="text" maxlength="80" list="wine-grapes" autocomplete="off">
+              <datalist id="wine-grapes"></datalist>
+            </div>
+            <div class="field sub-half">
+              <label for="wine-abv">Teor alcoólico (%) *</label>
+              <input id="wine-abv" type="text" inputmode="decimal" placeholder="13,5" autocomplete="off">
+            </div>
+            <div class="field sub-half" id="wine-quantity-field">
+              <label for="wine-quantity">Estoque *</label>
+              <input id="wine-quantity" type="number" min="0" max="9999" step="1" inputmode="numeric">
+            </div>
+            <div class="field sub-span-2">
+              <label for="wine-description">Descrição</label>
+              <textarea id="wine-description" rows="5" maxlength="2000"></textarea>
+            </div>
+          </div>
+
+          <fieldset class="admin-choices admin-pairings">
+            <legend>Harmoniza com (até 3)</legend>
+            <div id="wine-pairings"></div>
+          </fieldset>
+
+          <div class="field admin-gap">
+            <label for="wine-photo">Foto da garrafa <span id="wine-photo-required">*</span></label>
+            <input id="wine-photo" type="file" accept="image/*">
+            <img class="wine-preview" id="wine-preview" alt="Foto do vinho" hidden>
+          </div>
+
+          <label class="admin-check"><input type="checkbox" id="wine-hidden"> Ocultar da loja (o cliente não vê este vinho)</label>
+
+          <div class="form-errors" id="wine-errors" hidden></div>
+          <button class="btn btn-gold btn-block admin-gap" type="submit" id="wine-submit">Salvar vinho</button>
+          <button class="btn btn-ghost btn-block admin-gap-sm" type="button" id="wine-cancel">Voltar sem salvar</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- ========================================================= clube ==== -->
+    <div class="admin-panel" id="panel-clube" role="tabpanel" aria-labelledby="tab-clube" data-panel="clube" hidden>
+      <section class="fieldset-block admin-subscriptions">
+        <div class="block-title">Assinaturas do clube</div>
+        <p class="orders-status" id="subs-status" hidden></p>
+        <div class="subs-filters" id="subs-filters"></div>
+        <div class="subs-list" id="subs-list"></div>
+      </section>
+
+      <section class="fieldset-block admin-subscribers">
+        <div class="block-title" id="sub-form-title">Assinantes</div>
+
+        <form id="sub-form" novalidate>
+          <div class="sub-grid">
+            <div class="field sub-span-2">
+              <label for="sub-name">Nome *</label>
+              <input id="sub-name" name="name" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="sub-phone">Telefone *</label>
+              <input id="sub-phone" name="phone" type="tel" inputmode="numeric" placeholder="(11) 98765-4321" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="sub-email">E-mail</label>
+              <input id="sub-email" name="email" type="email" maxlength="254" autocomplete="off">
+            </div>
+            <div class="field sub-span-2">
+              <label for="sub-street">Endereço</label>
+              <input id="sub-street" name="street" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field sub-half">
+              <label for="sub-complement">Complemento</label>
+              <input id="sub-complement" name="complement" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field sub-half">
+              <label for="sub-number">Número</label>
+              <input id="sub-number" name="number" type="text" maxlength="20" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="sub-neighborhood">Bairro</label>
+              <input id="sub-neighborhood" name="neighborhood" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="sub-city">Cidade</label>
+              <input id="sub-city" name="city" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field sub-half">
+              <label for="sub-state">Estado</label>
+              <input id="sub-state" name="state" type="text" maxlength="2" placeholder="SP" autocomplete="off">
+            </div>
+            <div class="field sub-half">
+              <label for="sub-cep">CEP</label>
+              <input id="sub-cep" name="cep" type="text" inputmode="numeric" maxlength="9" placeholder="01310-100" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-errors" id="sub-errors" hidden></div>
+          <p class="orders-status" id="sub-status" hidden></p>
+
+          <button class="btn btn-gold btn-block" type="submit" id="sub-submit" style="margin-top:12px">Cadastrar assinante</button>
+          <button class="btn btn-ghost btn-block" type="button" id="sub-cancel" style="margin-top:8px" hidden>Cancelar edição</button>
+        </form>
+
+        <h3 class="sub-list-title">Cadastrados <span id="sub-count"></span></h3>
+        <p class="sub-export"><a class="btn btn-ghost" id="sub-export" href="/api/subscribers?export=csv">Exportar respostas do questionário (CSV)</a></p>
+        <input type="search" id="sub-filter" class="search-input stock-filter" placeholder="Filtrar por nome, telefone ou e-mail…" aria-label="Filtrar assinantes" autocomplete="off">
+        <div class="sub-list" id="sub-list"></div>
+      </section>
+    </div>
+
+    <!-- ====================================================== promoção ==== -->
+    <div class="admin-panel" id="panel-promocao" role="tabpanel" aria-labelledby="tab-promocao" data-panel="promocao" hidden>
+      <section class="fieldset-block admin-promo">
+        <div class="block-title">Promoção Black Friday</div>
+        <p class="promo-state" id="promo-state">Verificando…</p>
+        <p class="orders-status" id="promo-status" hidden></p>
+        <button class="btn btn-gold" type="button" id="promo-toggle" disabled>—</button>
+        <p class="field-hint" style="margin-top:10px">Os 10 vinhos da promoção têm 30% de desconto no PIX e 25% no cartão. Ligar vale na hora para todos os clientes (preços na loja, banner e pedidos); desligar encerra o desconto também na hora. O cupom PRIMEIRA10 não acumula nesses vinhos.</p>
+      </section>
+    </div>
+
+    <!-- ================================================= configurações ==== -->
+    <div class="admin-panel" id="panel-config" role="tabpanel" aria-labelledby="tab-config" data-panel="config" hidden>
+      <section class="fieldset-block admin-shipping">
+        <div class="block-title">Frete — Melhor Envio</div>
+        <p id="melhor-envio-status">Verificando conexão…</p>
+        <a class="btn btn-gold" id="melhor-envio-connect-link" href="/api/melhor-envio-connect" hidden>Conectar Melhor Envio</a>
+      </section>
+    </div>
 
   </main>
 
   <script src="js/catalog.js"></script>
+  <script src="js/vinhos.js"></script>
   <script src="js/questionario.js"></script>
   <script src="js/club.js"></script>
   <script src="js/clube.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/admin-vinhos.js"></script>
+  <script src="js/admin-pedidos.js"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 // js/admin.js
 // Lógica do painel administrativo (admin.html): protegido por senha via
 // GET /api/orders (401 quando sem sessão) e POST /api/admin-login.
-// Além dos pedidos, edita o estoque (/api/stock) e cancela pedidos devolvendo
-// as garrafas ao estoque (/api/order-cancel).
+// Aqui ficam as abas, os pedidos, o clube, a promoção e o frete; vinhos e estoque
+// estão em js/admin-vinhos.js e a venda direta em js/admin-pedidos.js.
 (function () {
   'use strict';
 
@@ -12,11 +12,11 @@
   const loginSubmit = document.getElementById('admin-login-submit');
   const passwordInput = document.getElementById('admin-password');
 
-  const ordersSection = document.getElementById('admin-orders');
+  const tabsNav = document.getElementById('admin-tabs');
+  const panels = Array.from(document.querySelectorAll('[data-panel]'));
   const ordersStatus = document.getElementById('orders-status');
   const ordersList = document.getElementById('orders-list');
 
-  const subscribersSection = document.getElementById('admin-subscribers');
   const subForm = document.getElementById('sub-form');
   const subErrors = document.getElementById('sub-errors');
   const subStatus = document.getElementById('sub-status');
@@ -27,23 +27,14 @@
   const subCount = document.getElementById('sub-count');
   const subFilter = document.getElementById('sub-filter');
 
-  const stockSection = document.getElementById('admin-stock');
-
-  const promoSection = document.getElementById('admin-promo');
   const promoState = document.getElementById('promo-state');
   const promoStatus = document.getElementById('promo-status');
   const promoToggle = document.getElementById('promo-toggle');
 
-  const subsSection = document.getElementById('admin-subscriptions');
   const subsStatus = document.getElementById('subs-status');
   const subsList = document.getElementById('subs-list');
   const subsFilters = document.getElementById('subs-filters');
   const subsBadge = document.getElementById('subs-badge');
-  const stockStatus = document.getElementById('stock-status');
-  const stockList = document.getElementById('stock-list');
-  const stockFilter = document.getElementById('stock-filter');
-
-  const shippingSection = document.getElementById('admin-shipping');
   const shippingStatus = document.getElementById('melhor-envio-status');
   const shippingConnectLink = document.getElementById('melhor-envio-connect-link');
 
@@ -52,8 +43,8 @@
   });
   const currencyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-  const DELIVERY_LABELS = { delivery: 'Entrega', pickup: 'Retirada' };
-  const PAYMENT_LABELS = { pix: 'PIX', card: 'Cartão' };
+  const DELIVERY_LABELS = { delivery: 'Entrega', pickup: 'Retirada', hand: 'Entrega própria' };
+  const PAYMENT_LABELS = { pix: 'PIX', card: 'Cartão', cash: 'Dinheiro' };
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -75,30 +66,50 @@
     return dateFormatter.format(d);
   }
 
+  // ------------------------------------------------------------------ abas ---
+  // A aba fica no endereço (admin.html#vinhos): recarregar a página volta nela.
+  const TABS = panels.map((panel) => panel.dataset.panel);
+  let currentTab = TABS.indexOf(window.location.hash.slice(1)) !== -1 ? window.location.hash.slice(1) : 'pedidos';
+  let signedIn = false;
+
+  function paintTabs() {
+    tabsNav.hidden = !signedIn;
+    panels.forEach((panel) => { panel.hidden = !signedIn || panel.dataset.panel !== currentTab; });
+    tabsNav.querySelectorAll('[data-tab]').forEach((button) => {
+      const on = button.dataset.tab === currentTab;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-selected', String(on));
+    });
+  }
+
+  function selectTab(name) {
+    currentTab = name;
+    window.history.replaceState({}, '', window.location.pathname + window.location.search + '#' + name);
+    paintTabs();
+  }
+
+  tabsNav.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-tab]');
+    if (button) selectTab(button.dataset.tab);
+  });
+
   function showLogin() {
+    signedIn = false;
     loginSection.hidden = false;
-    ordersSection.hidden = true;
-    shippingSection.hidden = true;
-    subscribersSection.hidden = true;
-    subsSection.hidden = true;
-    promoSection.hidden = true;
-    stockSection.hidden = true;
+    paintTabs();
   }
 
   function showOrders() {
+    signedIn = true;
     loginSection.hidden = true;
-    ordersSection.hidden = false;
-    shippingSection.hidden = false;
-    subscribersSection.hidden = false;
-    subsSection.hidden = false;
-    promoSection.hidden = false;
-    stockSection.hidden = false;
+    paintTabs();
   }
 
   function showMelhorEnvioNotice() {
     const params = new URLSearchParams(window.location.search);
     const notice = params.get('melhor_envio');
     if (!notice) return false;
+    selectTab('config'); // voltou do Melhor Envio: mostra o resultado
     if (notice === 'conectado') {
       shippingStatus.textContent = 'Melhor Envio conectado com sucesso!';
       shippingConnectLink.hidden = true;
@@ -109,7 +120,7 @@
     }
     params.delete('melhor_envio');
     const newSearch = params.toString();
-    window.history.replaceState({}, '', window.location.pathname + (newSearch ? '?' + newSearch : ''));
+    window.history.replaceState({}, '', window.location.pathname + (newSearch ? '?' + newSearch : '') + window.location.hash);
     return true;
   }
 
@@ -184,14 +195,17 @@
       '<article class="order-card">' +
         '<div class="order-card-head">' +
           '<h3>Pedido #' + escapeHtml(order.id) + '</h3>' +
-          '<span class="order-badge">' + escapeHtml(order.status || 'novo') + '</span>' +
+          '<span class="order-badges">' +
+            (order.source === 'manual' ? '<span class="order-badge">Venda direta</span>' : '') +
+            '<span class="order-badge">' + escapeHtml(order.status || 'novo') + '</span>' +
+          '</span>' +
         '</div>' +
         (order.status === 'cancelado' ? '' :
           '<button class="btn btn-ghost order-cancel" type="button" data-cancel-order="' + escapeHtml(order.id) + '">Cancelar pedido</button>') +
         '<p class="order-date">' + formatDate(order.created_at) + '</p>' +
         '<div class="order-meta-grid">' +
           '<div><span class="order-meta-label">Cliente</span><span>' + escapeHtml(order.full_name) + '</span></div>' +
-          '<div><span class="order-meta-label">Telefone</span><span>' + escapeHtml(order.phone) + '</span></div>' +
+          '<div><span class="order-meta-label">Telefone</span><span>' + (escapeHtml(order.phone) || '—') + '</span></div>' +
           '<div><span class="order-meta-label">Entrega</span><span>' + escapeHtml(deliveryLabel) + '</span></div>' +
           '<div><span class="order-meta-label">Pagamento</span><span>' + escapeHtml(paymentLabel) + '</span></div>' +
           '<div class="order-address-full"><span class="order-meta-label">Endereço de entrega</span><span>' + escapeHtml(formatAddress(order)) + '</span></div>' +
@@ -243,7 +257,8 @@
       showOrders();
       setOrdersStatus('', false);
       renderOrders(orders);
-      loadStock();
+      // Os vinhos primeiro: o clube mostra os cadastrados no painel.
+      await window.Admin.vinhos.load();
       loadSubscribers();
       loadSubscriptions();
       loadPromo();
@@ -703,7 +718,7 @@
   const clubBySubscriber = {}; // id do assinante -> lista de vinhos já cadastrados
 
   function stockLabel(wine) {
-    const qty = stockMap[wine.slug];
+    const qty = window.Admin.vinhos.quantityOf(wine.slug);
     if (typeof qty !== 'number') return wine.name;
     return wine.name + ' — ' + (qty > 0 ? qty + ' em estoque' : 'sem estoque');
   }
@@ -1008,78 +1023,6 @@
     if (del) deleteSubscriber(del.dataset.deleteSub);
   });
 
-  // ------------------------------------------------------------- estoque ---
-  let stockMap = {};
-
-  function setStockStatus(message, isError) {
-    stockStatus.hidden = !message;
-    stockStatus.textContent = message || '';
-    stockStatus.classList.toggle('card-msg', !!isError);
-  }
-
-  function renderStock() {
-    const query = stockFilter.value.trim();
-    const wines = (query ? window.Catalog.searchByName(query) : window.Catalog.MENU.slice())
-      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-    if (!wines.length) {
-      stockList.innerHTML = '<p class="orders-empty">Nenhum vinho encontrado.</p>';
-      return;
-    }
-    stockList.innerHTML = wines.map((wine) => {
-      const qty = typeof stockMap[wine.slug] === 'number' ? stockMap[wine.slug] : '';
-      const empty = qty === 0;
-      return (
-        '<div class="stock-row' + (empty ? ' is-empty' : '') + '" data-slug="' + escapeHtml(wine.slug) + '">' +
-          '<span class="stock-name">' + escapeHtml(wine.name) + (empty ? ' <em>esgotado</em>' : '') + '</span>' +
-          '<input class="stock-qty" type="number" min="0" max="9999" step="1" inputmode="numeric" value="' + escapeHtml(qty) + '" aria-label="Estoque de ' + escapeHtml(wine.name) + '">' +
-          '<button class="btn btn-gold stock-save" type="button" data-stock-save>Salvar</button>' +
-        '</div>'
-      );
-    }).join('');
-  }
-
-  async function loadStock() {
-    try {
-      const res = await fetch('/api/stock', { credentials: 'same-origin', cache: 'no-store' });
-      if (!res.ok) throw new Error('http ' + res.status);
-      stockMap = await res.json();
-      setStockStatus('', false);
-      renderStock();
-    } catch (err) {
-      setStockStatus('Não foi possível carregar o estoque agora.', true);
-    }
-  }
-
-  async function saveStock(row) {
-    const slug = row.dataset.slug;
-    const input = row.querySelector('.stock-qty');
-    const quantity = Number(input.value);
-    if (input.value.trim() === '' || !Number.isInteger(quantity) || quantity < 0) {
-      setStockStatus('Informe um número inteiro, zero ou maior.', true);
-      return;
-    }
-    const button = row.querySelector('[data-stock-save]');
-    button.disabled = true;
-    try {
-      const res = await fetch('/api/stock', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ slug, quantity })
-      });
-      if (res.status === 401) { showLogin(); return; }
-      if (!res.ok) throw new Error('http ' + res.status);
-      stockMap[slug] = quantity;
-      const wine = window.Catalog.findBySlug(slug);
-      setStockStatus('Estoque de ' + (wine ? wine.name : slug) + ' atualizado para ' + quantity + '.', false);
-      row.classList.toggle('is-empty', quantity === 0);
-    } catch (err) {
-      setStockStatus('Não foi possível salvar o estoque. Tente de novo.', true);
-    } finally {
-      button.disabled = false;
-    }
-  }
-
   async function cancelOrder(orderId) {
     if (!window.confirm('Cancelar o pedido #' + orderId + '? As garrafas voltam para o estoque.')) return;
     try {
@@ -1092,17 +1035,11 @@
       if (res.status === 401) { showLogin(); return; }
       if (!res.ok) throw new Error('http ' + res.status);
       await loadOrders();
-      await loadStock();
     } catch (err) {
       setOrdersStatus('Não foi possível cancelar o pedido agora. Tente de novo.', true);
     }
   }
 
-  stockFilter.addEventListener('input', renderStock);
-  stockList.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-stock-save]');
-    if (btn) saveStock(btn.closest('.stock-row'));
-  });
   ordersList.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-cancel-order]');
     if (btn) cancelOrder(btn.dataset.cancelOrder);
@@ -1144,5 +1081,8 @@
 
   loginForm.addEventListener('submit', handleLoginSubmit);
 
-  loadOrders();
+  window.Admin = { escapeHtml, formatMoney, showLogin, loadOrders, setOrdersStatus };
+
+  // Só depois que admin-vinhos.js e admin-pedidos.js se registraram.
+  document.addEventListener('DOMContentLoaded', loadOrders);
 })();

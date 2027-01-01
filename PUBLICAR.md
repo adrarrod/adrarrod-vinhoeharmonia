@@ -122,7 +122,26 @@ público** (e para o Google) até serem trocados. Abra o arquivo e ajuste:
 
 ## Trocar o catálogo (produtos, preços, fotos)
 
-O catálogo é o array `MENU` no topo de `js/catalog.js`. Cada vinho é um objeto
+**No dia a dia use o painel**, aba **Vinhos** (`/admin.html#vinhos`), sem publicar
+nada:
+
+- **Novo vinho:** nome, tipo, preço, país, uva, teor, estoque e foto (do
+  computador ou do celular; o painel reduz a foto e a deixa quadrada). Descrição e
+  até três harmonizações.
+- **Editar:** muda qualquer dado, inclusive o preço. Vale na hora para a loja e
+  para os próximos pedidos; pedidos antigos guardam o preço da época. Se o preço
+  subir enquanto o cliente está comprando, o pedido não é gravado e a loja mostra
+  o valor novo para ele conferir.
+- **Ocultar da loja:** no lugar de excluir; o vinho continua no painel.
+- **Baixar planilha:** todos os vinhos com preço e estoque, em CSV.
+
+Os vinhos criados ou editados ficam no banco (tabelas `wines` e `wine_images`) e
+**valem por cima do `js/catalog.js`**. A planilha não atualiza mais a loja: mudar
+no código um vinho que já foi editado no painel não tem efeito. As listas
+escolhidas à mão (Black Friday, Curadoria de Ano Novo) não ganham vinho novo
+sozinhas.
+
+Para mexer no catálogo pelo código: o catálogo base é o array `MENU` no topo de `js/catalog.js`. Cada vinho é um objeto
 `{ slug, name, category, price, country, grape, image, description, abv, pairings, initialStock }`. Para
 adicionar categorias novas (Branco, Rosé, Espumante), basta usar esses nomes no
 campo `category` de novos itens — a navegação por abas já lê `Catalog.CATEGORIES`
@@ -173,10 +192,15 @@ O cliente nunca consegue comprar mais garrafas do que existem. Como funciona:
   já tinha um vinho esgotado no carrinho recebe o aviso e ele sai de lá.
   O que **não** muda: a lista de estoque do painel e os vinhos do clube já
   entregues ao assinante continuam mostrando todos os vinhos.
-- **Ajustar / repor:** em `/admin.html`, seção **Estoque** (digite a quantidade e
+- **Ajustar / repor:** em `/admin.html`, aba **Vinhos** (digite a quantidade e
   clique em *Salvar*). É por aí que você atualiza o estoque, não pela planilha.
 - **Pedido cancelado:** no card do pedido, botão **Cancelar pedido** — marca como
   "cancelado" e devolve as garrafas ao estoque (só na primeira vez).
+
+**Venda direta** (fora do site): aba **Pedidos**, botão **Novo pedido**. Só o nome
+do cliente é obrigatório. O frete começa zerado; marque *Cobrar frete* se houver.
+O preço vem preenchido e pode ser alterado (desconto combinado). A venda baixa o
+estoque, aparece com o selo **Venda direta** e o cancelamento devolve as garrafas.
 
 Atenção: pedido em PIX que o cliente não pagar continua segurando as garrafas até
 você cancelá-lo no painel; o mesmo vale para pedido com cartão recusado.
@@ -186,7 +210,7 @@ você cancelá-lo no painel; o mesmo vale para pedido com cartão recusado.
 Cadastro de assinantes (feito por você no painel) e a **Área do assinante**
 (onde eles entram).
 
-**Cadastro (painel `/admin.html`, seção Assinantes)**
+**Cadastro (painel `/admin.html`, aba Clube)**
 
 - **Assinatura já ativa:** quem você cadastra aqui já entra com a assinatura do
   clube **Ativa** (aparece em "Assinatura do clube" no cartão e em "Minha
@@ -271,7 +295,7 @@ incluso), perguntas frequentes e o formulário de contratação em 5 etapas.
   Situações: Aguardando pagamento, Ativa, Pagamento pendente, Cancelada, Suspensa.
   Uma assinatura Cancelada é definitiva: o cliente pode fazer uma nova solicitação.
   Um cliente não pode ter duas assinaturas abertas ao mesmo tempo.
-- **No painel (`/admin.html`, seção Assinaturas do clube):** lista de solicitações
+- **No painel (`/admin.html`, aba Clube):** lista de solicitações
   com contador de novas e filtros (Aguardando pagamento, Ativas, Pendentes,
   Canceladas, Todas). Cada cartão mostra dados, CPF, nascimento, endereço (com
   aviso se for fora de SP), situação do questionário e datas. Você pode: colar o
@@ -319,7 +343,7 @@ Questionário de perfil de paladar, com 12 perguntas em 4 etapas.
 - **Respostas:** tabela `questionnaire_responses` (criada sozinha). Cada envio é
   uma linha nova, com versão e data; as respostas "atuais" são a mais recente e as
   anteriores ficam como histórico. Apagar um assinante apaga as respostas dele.
-- **No painel (`/admin.html`, seção Assinantes):** cada cartão mostra
+- **No painel (`/admin.html`, aba Clube):** cada cartão mostra
   "Questionário: respondido em … (n envios)" ou "pendente". **Ver respostas** abre
   as respostas agrupadas por etapa (a atual e as anteriores).
 - **Exportar:** botão **Exportar respostas do questionário (CSV)**. Baixa um
@@ -336,7 +360,7 @@ Questionário de perfil de paladar, com 12 perguntas em 4 etapas.
 
 ## Vinhos do clube (o que cada assinante recebe, por mês)
 
-- **Cadastrar (painel `/admin.html`, seção Assinantes):** no cartão do assinante,
+- **Cadastrar (painel `/admin.html`, aba Clube):** no cartão do assinante,
   botão **Vinhos do clube**. Escolha o **mês de entrega**, procure o vinho na
   lista (ela mostra a quantidade em estoque de cada um; "sem estoque" aparece
   quando é 0) e clique em *Adicionar*. O mesmo vinho não entra duas vezes no mesmo
@@ -363,7 +387,7 @@ Questionário de perfil de paladar, com 12 perguntas em 4 etapas.
 Dez vinhos entram na promoção, com **30% de desconto no PIX** e **25% no cartão**.
 Quem liga e desliga é você, no painel, e vale **na hora**, sem novo deploy.
 
-- **Ligar/desligar:** em `/admin.html`, seção **Promoção Black Friday**, botão
+- **Ligar/desligar:** em `/admin.html`, aba **Promoção**, botão
   **Ligar a Black Friday** (ou **Desligar**). Ele pede confirmação. Desligada, o
   banner das ofertas sai da loja e os pedidos novos saem sem desconto.
 - **O que o cliente vê ao ligar:** aparece o banner "Ver as ofertas", que leva à página
