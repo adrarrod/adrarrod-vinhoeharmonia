@@ -20,9 +20,9 @@ test('ensureSchema runs the CREATE TABLE statement', async () => {
 });
 
 test('ensureSchema also adds the promotion discount column to an orders table created before the promotion existed', async () => {
-  const execute = fakeExecute([{ rows: [] }, { rows: [] }]);
+  const execute = fakeExecute([{ rows: [] }, { rows: [] }, { rows: [] }, { rows: [] }]);
   await db.ensureSchema(execute);
-  assert.equal(execute.calls.length, 2);
+  assert.equal(execute.calls.length, 4);
   assert.match(execute.calls[1].text, /ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_discount NUMERIC NOT NULL DEFAULT 0/);
 });
 

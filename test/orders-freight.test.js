@@ -113,6 +113,7 @@ test('with the real calculator, the bottles of every line are added up and sent 
     execute: fakeExecute(calls),
     env: { MELHOR_ENVIO_CEP_ORIGEM: '01000-000' },
     db: {
+      async listWines() { return []; },
       async getMelhorEnvioTokens() { return { access_token: 't', refresh_token: 'r', expires_at: new Date(Date.now() + 9e8).toISOString() }; },
       // o pedido também consulta o interruptor da Black Friday neste "banco"
       async ensureSettingsSchema() {},

@@ -132,7 +132,10 @@
     { slug: 'isla-negra-carmenere', name: 'Isla Negra Carménère', category: 'Tinto', price: 40.79, country: 'Chile', grape: 'Carménère', image: 'img/isla-negra-carmenere.jpg', description: 'O Isla Negra Carménère é aquele tinto chileno perfeito para quem busca um vinho macio, fácil de beber e pronto para acompanhar bons momentos à mesa. Combina muito bem com jantares descontraídos, massas ao molho vermelho, carnes grelhadas, hambúrguer artesanal, pizzas e pratos com temperos suaves.', abv: 12.0, pairings: ['Carnes', 'Lanches', 'Salgados'], initialStock: 1 },
   ];
 
-  const CATEGORIES = [...new Set(MENU.map((w) => w.category))];
+  // Cópia do catálogo do site, sem nada do painel: é o ponto de partida toda vez
+  // que as edições são aplicadas (ver applyOverrides).
+  const BASE = MENU.map((w) => Object.assign({}, w));
+  const CATEGORIES = [];
 
   function findBySlug(slug) {
     return MENU.find((w) => w.slug === slug);
@@ -163,7 +166,11 @@
   // vem de /api/stock; sem ele (ainda não carregou, ou a chamada falhou) nada é
   // escondido, e quem barra o pedido continua sendo o servidor. Só o número 0
   // (ou menos) esconde: slug fora do mapa ou valor que não é número não conta.
+  // Vinho oculto no painel conta como indisponível em todo lugar, com ou sem o
+  // mapa de estoque.
   function isSoldOut(slug, stock) {
+    const wine = findBySlug(slug);
+    if (wine && wine.hidden) return true;
     return !!stock && typeof stock[slug] === 'number' && stock[slug] <= 0;
   }
 
@@ -182,8 +189,40 @@
   }
 
   // Opções dos filtros da home: [{ value, count }], em ordem alfabética.
-  const COUNTRIES = countBy(MENU, (w) => [w.country]);
-  const GRAPES = countBy(MENU, grapesOf);
+  const COUNTRIES = [];
+  const GRAPES = [];
+
+  function replaceAll(target, values) {
+    target.length = 0;
+    values.forEach((value) => target.push(value));
+  }
+
+  function refreshLists() {
+    const visible = MENU.filter((w) => !w.hidden);
+    replaceAll(CATEGORIES, [...new Set(visible.map((w) => w.category))]);
+    replaceAll(COUNTRIES, countBy(visible, (w) => [w.country]));
+    replaceAll(GRAPES, countBy(visible, grapesOf));
+  }
+
+  // Edições e vinhos novos cadastrados no painel (vêm do banco). Cada item tem o
+  // `slug` e os campos que valem por cima do catálogo do site. Quem chama passa a
+  // lista completa: nada se acumula de uma chamada para a outra.
+  function applyOverrides(list) {
+    const bySlug = new Map();
+    (Array.isArray(list) ? list : []).forEach((item) => {
+      if (item && typeof item.slug === 'string' && item.slug) bySlug.set(item.slug, item);
+    });
+    const next = BASE.map((wine) => {
+      const edit = bySlug.get(wine.slug);
+      bySlug.delete(wine.slug);
+      return Object.assign({}, wine, edit);
+    });
+    bySlug.forEach((item) => next.push(Object.assign({ initialStock: 0, pairings: [], description: '' }, item)));
+    replaceAll(MENU, next);
+    refreshLists();
+  }
+
+  refreshLists();
 
   // As mesmas opções, contando só os vinhos que a loja está mostrando.
   function facets(stock) {
@@ -208,7 +247,7 @@
   function suggestPairings(slug, count) {
     const target = findBySlug(slug);
     if (!target) return [];
-    const others = MENU.filter((w) => w.slug !== slug);
+    const others = MENU.filter((w) => w.slug !== slug && !w.hidden);
     const scored = others.map((w) => {
       let score = 0;
       if (w.country === target.country) score += 2;
@@ -257,5 +296,7 @@
     return PAIRING_ICONS[category] || DEFAULT_PAIRING_ICON;
   }
 
-  return { MENU, CATEGORIES, COUNTRIES, GRAPES, findBySlug, suggestPairings, searchByName, filterWines, grapesOf, pairingIcon, isSoldOut, inStock, facets };
+  const PAIRINGS = Object.keys(PAIRING_ICONS);
+
+  return { applyOverrides, PAIRINGS, MENU, CATEGORIES, COUNTRIES, GRAPES, findBySlug, suggestPairings, searchByName, filterWines, grapesOf, pairingIcon, isSoldOut, inStock, facets };
 });

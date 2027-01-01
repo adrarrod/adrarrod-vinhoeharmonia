@@ -150,8 +150,8 @@ test('createOrder ensures the schema exists before inserting', async () => {
   const calls = [];
   const execute = healthyExecute(calls, 7);
   await svc.createOrder({ execute }, validPayload());
-  assert.match(calls[0].text, /CREATE TABLE IF NOT EXISTS orders/);
-  assert.ok(calls.findIndex((c) => /CREATE TABLE/.test(c.text)) < calls.findIndex((c) => c.text.startsWith('INSERT INTO orders')));
+  const created = calls.findIndex((c) => /CREATE TABLE IF NOT EXISTS orders/.test(c.text));
+  assert.ok(created >= 0 && created < calls.findIndex((c) => c.text.startsWith('INSERT INTO orders')));
 });
 
 test('listOrdersForAdmin ensures the schema exists before selecting', async () => {
@@ -163,7 +163,7 @@ test('listOrdersForAdmin ensures the schema exists before selecting', async () =
   await svc.listOrdersForAdmin({ execute });
   assert.match(calls[0].text, /CREATE TABLE IF NOT EXISTS orders/);
   assert.match(calls[1].text, /ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_discount/);
-  assert.match(calls[2].text, /SELECT \* FROM orders/);
+  assert.match(calls[calls.length - 1].text, /SELECT \* FROM orders/);
 });
 
 test('createOrder ignores a forged item price and charges the catalog price', async () => {
@@ -185,8 +185,9 @@ test('createOrder ignores a forged item price and charges the catalog price', as
 });
 
 test('createOrder rejects an item whose slug is not in the catalog', async () => {
-  let called = false;
-  const execute = async () => { called = true; return { rows: [] }; };
+  // Os vinhos do painel são lidos (pode ser um deles), mas nada é gravado.
+  const texts = [];
+  const execute = async (text) => { texts.push(text); return { rows: [] }; };
   const payload = validPayload({ items: [{ slug: 'vinho-inventado', name: 'X', price: 1, qty: 1 }] });
 
   const { valid, errors } = svc.validateOrderPayload(payload);
@@ -194,7 +195,7 @@ test('createOrder rejects an item whose slug is not in the catalog', async () =>
   assert.ok(errors.includes('items'));
 
   await assert.rejects(() => svc.createOrder({ execute }, payload), svc.ValidationError);
-  assert.equal(called, false);
+  assert.ok(!texts.some((t) => /^(INSERT|UPDATE)/.test(t)));
 });
 
 test('createOrder throws ValidationError and never calls execute for an invalid payload', async () => {

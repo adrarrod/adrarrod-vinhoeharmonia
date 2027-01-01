@@ -20,6 +20,7 @@ function fakeDb(state = {}, cancelResult = null) {
   return {
     calls,
     async ensureStockSchema() {},
+    async listWines() { return []; },
     async getStock() { return { ...state }; },
     async setStock(_e, slug, qty) { calls.push(['set', slug, qty]); state[slug] = qty; },
     async releaseStock(_e, slug, qty) { calls.push(['release', slug, qty]); state[slug] = (state[slug] || 0) + qty; },
