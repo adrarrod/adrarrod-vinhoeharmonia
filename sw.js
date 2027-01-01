@@ -1,7 +1,7 @@
 // Incrementar a cada mudança em qualquer arquivo do SHELL_ASSETS: o fetch é
 // cache-first sem revalidação, então sem um nome novo quem já instalou o
 // service worker continua rodando a versão antiga indefinidamente.
-const CACHE_NAME = 'vinho-harmonia-shell-v52';
+const CACHE_NAME = 'vinho-harmonia-shell-v53';
 const SHELL_ASSETS = [
   '/', '/index.html', '/css/styles.css',
   '/js/analytics.js', '/js/catalog.js', '/js/promocao.js', '/js/pricing.js', '/js/harmonizacao.js', '/js/colecoes.js', '/js/store.js',
@@ -14,6 +14,10 @@ const SHELL_ASSETS = [
 // deixa este arquivo passar, senão o navegador não consegue atualizá-lo.)
 const OLD_HOST = 'vinho-harmonia.vercel.app';
 const NEW_ORIGIN = 'https://www.vinhoeharmonia.com.br';
+
+function isAdminPage(url) {
+  return /^https?:\/\/[^/]+\/admin(\.html)?([?#]|$)/.test(url || '');
+}
 
 if (self.location && self.location.hostname === OLD_HOST) {
   self.addEventListener('install', () => self.skipWaiting());
@@ -47,6 +51,9 @@ if (self.location && self.location.hostname === OLD_HOST) {
     // Vídeo é pedido aos pedaços; o navegador (principalmente o do iPhone) cuida
     // disso melhor sem o service worker no meio.
     if (/\.mp4($|\?)/.test(event.request.url)) return;
+    // O painel vem sempre da rede: com o estilo ou o catálogo guardados pela
+    // loja, uma versão nova dele abria sem estilo.
+    if (isAdminPage(event.request.url) || isAdminPage(event.request.referrer)) return;
     event.respondWith(
       caches.match(event.request).then((cached) => cached || fetch(event.request))
     );
