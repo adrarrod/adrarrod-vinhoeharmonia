@@ -12,6 +12,7 @@ function fakeDb() {
   return {
     subscribers, wines, calls,
     async ensureSubscribersSchema() { calls.push('ensure-subscribers'); },
+    async listWines() { return this.panelWines || []; },
     async ensureClubWinesSchema() { calls.push('ensure-club'); },
     async getSubscriberBy(_e, field, value) { return subscribers.find((s) => s[field] === value) || null; },
     async insertClubWine(_e, subscriberId, slug, month) {
@@ -166,4 +167,12 @@ test('a subscriber cannot rate another subscriber\'s wine, a wine of a month tha
   assert.deepEqual(await svc.rate(deps(db), subscriber(db, 1), 2, 5), { status: 'not_found' }, 'future month');
   assert.deepEqual(await svc.rate(deps(db), subscriber(db, 1), 99, 5), { status: 'not_found' });
   assert.deepEqual(db.wines.map((w) => w.rating), [null, null]);
+});
+
+test('a wine created in the panel can be given to a subscriber', async () => {
+  const db = fakeDb();
+  db.panelWines = [{ slug: 'vinho-novo', data: { name: 'Vinho Novo', category: 'Tinto', price: 80 } }];
+  const result = await svc.adminAdd(deps(db), 1, { slug: 'vinho-novo', month: '2026-10' });
+  assert.equal(result.status, 'ok');
+  assert.equal(result.wine.name, 'Vinho Novo');
 });

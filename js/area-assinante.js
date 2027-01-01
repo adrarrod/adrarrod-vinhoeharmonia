@@ -205,6 +205,15 @@
     list.innerHTML = html;
   }
 
+  // Vinhos cadastrados ou editados no painel (foto, nome, descrição). Se falhar,
+  // valem os do catálogo do site.
+  async function loadPanelWines() {
+    try {
+      const res = await fetch('/api/stock?resource=wines', { cache: 'no-store' });
+      if (res.ok) window.Catalog.applyOverrides((await res.json()).wines);
+    } catch (err) { /* segue com o catálogo do site */ }
+  }
+
   async function loadWines() {
     const status = $('area-wines-status');
     status.hidden = true;
@@ -213,6 +222,7 @@
       if (res.status === 401) { showLogin(); return; }
       if (!res.ok) throw new Error('http ' + res.status);
       clubWines = (await res.json()).wines || [];
+      await loadPanelWines();
       renderWines();
     } catch (err) {
       clubWines = [];

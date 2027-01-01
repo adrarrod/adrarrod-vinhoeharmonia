@@ -22,6 +22,7 @@ function fakeDb() {
     subscribers, wines,
     async ensureSubscribersSchema() {},
     async ensureQuestionnaireSchema() {},
+    async listWines() { return this.panelWines || []; },
     async ensureClubWinesSchema() {},
     async getSubscriberBy(_e, field, value) {
       return subscribers.find((s) => (field === 'email' ? (s.email || '').toLowerCase() === value : s[field] === value)) || null;

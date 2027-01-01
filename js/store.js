@@ -88,6 +88,13 @@
   function closeOverlay(el) { el.hidden = true; lockScroll(); }
 
   // ----------------------------------------------------------------- state --
+  // Vinhos editados ou cadastrados no painel. A última lista conhecida entra já
+  // na abertura (antes de ler o carrinho); loadWines() busca a atual em seguida.
+  var WINES_KEY = 'vh_wines';
+  var savedWines = readJSON(WINES_KEY, []);
+  var winesSignature = JSON.stringify(savedWines);
+  Catalog.applyOverrides(savedWines);
+
   var state = {
     cart: sanitizeCart(readJSON(CART_KEY, [])),
     deliveryType: 'delivery',
@@ -171,6 +178,8 @@
   }
 
   function maxQty(slug) {
+    var wine = Catalog.findBySlug(slug);
+    if (wine && wine.hidden) return 0; // tirado da loja no painel
     var s = stockOf(slug);
     return s === null ? 99 : Math.min(99, s);
   }
@@ -842,6 +851,44 @@
     }
   }
 
+  function applyWines(wines) {
+    var list = Array.isArray(wines) ? wines : [];
+    var signature = JSON.stringify(list);
+    if (signature === winesSignature) return;
+    winesSignature = signature;
+    Catalog.applyOverrides(list);
+    writeJSON(WINES_KEY, list);
+
+    var before = JSON.stringify(state.cart);
+    state.cart = sanitizeCart(state.cart); // preços e nomes passam a ser os novos
+    if (JSON.stringify(state.cart) !== before) afterCartChange();
+    state.soldOutSignature = null; // força repintar a vitrine e a tela atual
+    refreshStockUI();
+    var modalWine = state.modalSlug && !$('#product-modal').hidden && Catalog.findBySlug(state.modalSlug);
+    if (modalWine) $('#pm-price').innerHTML = modalPriceHtml(modalWine);
+    flushDeepLink();
+  }
+
+  function loadWines() {
+    return fetch('/api/stock?resource=wines', { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error('http ' + res.status)); })
+      .then(function (data) { applyWines(data.wines); })
+      .catch(function () { /* fica com o que já sabe; o servidor confere no pedido */ });
+  }
+
+  // O preço subiu no painel depois que a loja foi aberta (409): mostra o novo e
+  // deixa o cliente conferir antes de enviar de novo.
+  function handlePriceChanged(items) {
+    items.forEach(function (changed) {
+      var line = findCartItem(changed.slug);
+      if (line) line.price = changed.price;
+    });
+    var lines = items.map(function (i) { return i.name + ' agora custa ' + money(i.price); });
+    showFormErrors([], 'O preço mudou enquanto você comprava: ' + lines.join('; ') + '. Confira o total e envie de novo.');
+    afterCartChange();
+    loadWines();
+  }
+
   function loadStock() {
     return fetch('/api/stock', { cache: 'no-store' })
       .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error('http ' + res.status)); })
@@ -909,8 +956,13 @@
 
   function initStock() {
     loadStock();
-    // Voltou para a aba depois de um tempo: o estoque pode ter mudado.
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) loadStock(); });
+    loadWines();
+    // Voltou para a aba depois de um tempo: estoque e preços podem ter mudado.
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      loadStock();
+      loadWines();
+    });
   }
 
   // ------------------------------------------------------- carrinho / fab ---
@@ -1278,7 +1330,8 @@
         freightCost: currentFreightCost()
       },
       items: state.cart.map(function (item) {
-        return { slug: item.slug, name: item.name, price: item.price, qty: item.qty, note: item.note || '' };
+        // shownPrice: o servidor só usa para nunca cobrar mais do que o cliente viu.
+        return { slug: item.slug, name: item.name, price: item.price, shownPrice: item.price, qty: item.qty, note: item.note || '' };
       }),
       couponCode: state.coupon.valid ? state.coupon.code : null,
       paymentMethod: state.paymentMethod
@@ -1313,6 +1366,8 @@
             showFormErrors(result.data.errors);
           } else if (result.status === 409 && result.data.error === 'freight_changed') {
             handleFreightChanged(result.data.freight);
+          } else if (result.status === 409 && result.data.error === 'price_changed') {
+            handlePriceChanged(result.data.items || []);
           } else if (result.status === 409 && result.data.error === 'out_of_stock') {
             handleOutOfStock(result.data.items || []);
           } else {
@@ -1540,12 +1595,13 @@
   function initDeepLink() {
     var slug = null;
     try { slug = new URLSearchParams(window.location.search).get('item'); } catch (e) { slug = null; }
-    if (slug && Catalog.findBySlug(slug)) state.pendingDeepLink = slug;
+    if (slug) state.pendingDeepLink = slug;
   }
 
   function flushDeepLink() {
     if (!ageConfirmed || !state.pendingDeepLink) return;
     var slug = state.pendingDeepLink;
+    if (!Catalog.findBySlug(slug)) return; // vinho novo: tenta de novo quando a lista chegar
     state.pendingDeepLink = null;
     if (Catalog.isSoldOut(slug, state.stock)) return;
     openProductModal(slug);
